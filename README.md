@@ -40,7 +40,7 @@ Every rule ships as `warn`: visible in a normal `biome lint` run and non-blockin
 ## Rules
 
 | Rule (config key) | Severity | Catches | Does not catch |
-| --- | --- | --- | --- |
+| ----------------- | -------- | ------- | -------------- |
 
 ## Testing
 

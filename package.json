@@ -1,0 +1,37 @@
+{
+  "name": "biome-security",
+  "version": "0.1.0",
+  "description": "Security lint rules for Biome, packaged as a GritQL plugin.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./biome": "./biome-manifest.json"
+  },
+  "files": [
+    "biome-manifest.json",
+    "rules",
+    "docs/rules"
+  ],
+  "keywords": [
+    "biome",
+    "biome-plugin",
+    "gritql",
+    "lint",
+    "security",
+    "static-analysis",
+    "eslint-security"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/borjalofe/biome-security.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node test/run.js"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10"
+  }
+}
