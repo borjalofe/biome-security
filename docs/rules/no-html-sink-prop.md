@@ -4,9 +4,10 @@
 - Config key: `biome-security/noHtmlSinkProp`
 - Language: JavaScript and TypeScript, no type information, no dataflow, no cross-file resolution
 
-Reports an assignment to the `innerHTML` or `outerHTML` property of any expression when the
-assigned value is not a static literal. The rule reports the sink, not the flow, so it fires on
-every non-literal value regardless of where that value came from.
+Reports a simple assignment to the `innerHTML` or `outerHTML` property when the assigned value is
+neither a string literal nor a template literal without a substitution. Compound assignment such as
+`el.innerHTML += payload` is silent. The rule reports the sink, not the flow, so it fires on a
+qualifying value regardless of where that value came from.
 
 ## Cases
 
@@ -28,15 +29,18 @@ sanitized value from a raw one. Read the report, then suppress it on that line.
 
 ## What it does not catch
 
+- Compound assignment. `el.innerHTML += payload` and `el.outerHTML += markup` are silent, because the
+  rule matches a simple assignment only.
 - Aliasing the property or method into a variable before use. `const k = "innerHTML"; el[k] = x` is
   silent; only the computed key written inline, `el["innerHTML"] = x`, is compared.
 - Values that arrive through a wrapper, a class field or another file. GritQL has no dataflow, so a
   builder that returns a string is not followed back to its source.
 - Sanitized values. The sink reports whether or not a sanitizer runs in the same expression, which
   is why `DOMPurify.sanitize(payload)` is a report and not a pass.
-- Static values. `el.innerHTML = ""`, `el.innerHTML = '<p>static</p>'` and `` el.innerHTML = `static` ``
-  are silent. A template literal reports as soon as it contains one substitution, because the value
-  is then no longer a static literal.
+- String and template literals without a substitution. `el.innerHTML = ""`, `el.innerHTML =
+  '<p>static</p>'` and `` el.innerHTML = `static` `` are silent, and a template literal reports as
+  soon as it contains one substitution. The exclusion covers those two literal shapes only, so a
+  non-string literal reports: `el.innerHTML = 42` and `el.innerHTML = null` are findings.
 
 ## Suppressing a report
 
