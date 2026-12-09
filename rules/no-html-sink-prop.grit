@@ -1,0 +1,44 @@
+// noHtmlSinkProp: assignment to innerHTML or outerHTML of any expression with a non-static value.
+//
+// The two property names and the inline computed key are three separate GritQL node shapes, so
+// each gets its own branch. The value guard is shared by all of them:
+//
+//   - a static string is excluded by JsStringLiteralExpression, which covers both `""` and `'<p>'`.
+//   - a template literal is excluded only when it has no interpolated element, so `` `static` ``
+//     stays silent while `` `x${payload}` `` reports.
+//
+// Everything else reports: an identifier, a concatenation, a call including a sanitizer, and a
+// value that arrives through any expression at all. GritQL has no dataflow here, so the sink is
+// what the rule sees, not the flow.
+engine biome(1.0)
+language js
+
+or {
+  `$obj.innerHTML = $val` as $assign where {
+    $val <: not JsStringLiteralExpression(),
+    not and {
+      $val <: JsTemplateExpression(elements=$elements),
+      not $elements <: some { JsTemplateElement() }
+    },
+    register_diagnostic(span=$assign, message="Assignment to innerHTML with a non-static value can execute attacker-controlled markup. Build a sanitized DOM node instead, or assign a static literal.", severity="warn")
+  },
+  `$obj.outerHTML = $val` as $assign where {
+    $val <: not JsStringLiteralExpression(),
+    not and {
+      $val <: JsTemplateExpression(elements=$elements),
+      not $elements <: some { JsTemplateElement() }
+    },
+    register_diagnostic(span=$assign, message="Assignment to outerHTML with a non-static value can execute attacker-controlled markup. Build a sanitized DOM node instead, or assign a static literal.", severity="warn")
+  },
+  // The computed key is compared on its literal source text, quotes included, because a Biome
+  // GritQL regex matches the whole node. A key held in a variable (`el[k]`) is out of scope.
+  `$obj[$key] = $val` as $assign where {
+    $key <: r"^['\"](?:inner|outer)HTML['\"]$",
+    $val <: not JsStringLiteralExpression(),
+    not and {
+      $val <: JsTemplateExpression(elements=$elements),
+      not $elements <: some { JsTemplateElement() }
+    },
+    register_diagnostic(span=$assign, message="Assignment to innerHTML or outerHTML through a computed key with a non-static value can execute attacker-controlled markup. Build a sanitized DOM node instead, or assign a static literal.", severity="warn")
+  }
+}

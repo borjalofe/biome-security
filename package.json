@@ -29,7 +29,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node test/run.js"
+    "test": "node scripts/validate-manifest.js && node test/run.js"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10"

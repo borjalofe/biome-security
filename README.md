@@ -39,8 +39,9 @@ Every rule ships as `warn`: visible in a normal `biome lint` run and non-blockin
 
 ## Rules
 
-| Rule (config key) | Severity | Catches | Does not catch |
-| ----------------- | -------- | ------- | -------------- |
+| Rule (config key)                                   | Severity | Catches                                                                                                                                                                                                                                                        | Does not catch                                                                                                                                                            |
+| --------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`noHtmlSinkProp`](docs/rules/no-html-sink-prop.md) | `warn`   | Assignment of a non-static value to `innerHTML` or `outerHTML` on any expression, including the inline computed key `el['innerHTML']`. The value may be an identifier, a concatenation, a template substitution or a call, and a sanitizer call still reports. | A static literal value, a template literal without a substitution, a key held in a variable, and any value that arrives through a wrapper, a class field or another file. |
 
 ## Testing
 
