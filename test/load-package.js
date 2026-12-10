@@ -23,6 +23,12 @@ const biome = join(root, "node_modules", ".bin", "biome");
 const packageName = "biome-security";
 const sink = "document.body.innerHTML = payload;\n";
 
+// One sample per rule, so a load check proves the rule a consumer configures actually reports.
+const samples = {
+  noHtmlSinkProp: sink,
+  noHtmlSinkMethod: "document.write(payload);\n",
+};
+
 // `undefined` means pass; a string is the failure detail.
 const checks = [];
 
@@ -110,7 +116,9 @@ function reportedLines(stdout) {
 }
 
 async function loadChecks(installedDir, missingDir) {
-  for (const entry of [`${packageName}/noHtmlSinkProp`, `${packageName}/presets/recommended`]) {
+  for (const [rule, sample] of Object.entries(samples)) {
+    const entry = `${packageName}/${rule}`;
+    await writeFile(join(installedDir, "sink.js"), sample);
     await writeFile(join(installedDir, "biome.json"), config(entry));
     const result = await lint(installedDir);
 
@@ -129,6 +137,29 @@ async function loadChecks(installedDir, missingDir) {
       }
     }
     check(`loads ${entry} from node_modules`, failure);
+  }
+
+  const preset = `${packageName}/presets/recommended`;
+  for (const sample of Object.values(samples)) {
+    await writeFile(join(installedDir, "sink.js"), sample);
+    await writeFile(join(installedDir, "biome.json"), config(preset));
+    const result = await lint(installedDir);
+
+    let failure;
+    if (result.exitCode !== 1) {
+      failure = `expected exit 1, got ${result.exitCode}\n  ${result.stderr.trim()}`;
+    } else {
+      try {
+        const lines = reportedLines(result.stdout);
+        if (lines.length !== 1 || lines[0] !== 1) {
+          failure = `expected one diagnostic on line 1, got ${JSON.stringify(lines)}`;
+        }
+      } catch {
+        const detail = [result.stderr.trim(), result.stdout.trim()].filter(Boolean).join("\n  ");
+        failure = `biome did not return a JSON report:\n  ${detail || "(no output)"}`;
+      }
+    }
+    check(`loads ${preset} for ${sample.trim()}`, failure);
   }
 
   // The control: the same lint without the package installed must fail to resolve, so the check

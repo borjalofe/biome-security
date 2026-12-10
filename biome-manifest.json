@@ -2,9 +2,12 @@
   "$schema": "./node_modules/@biomejs/biome/manifest_schema.json",
   "version": 1,
   "plugins": {
-    "rules": [{ "noHtmlSinkProp": "./rules/no-html-sink-prop.grit" }],
+    "rules": [
+      { "noHtmlSinkProp": "./rules/no-html-sink-prop.grit" },
+      { "noHtmlSinkMethod": "./rules/no-html-sink-method.grit" }
+    ],
     "presets": {
-      "recommended": ["noHtmlSinkProp"]
+      "recommended": ["noHtmlSinkProp", "noHtmlSinkMethod"]
     }
   }
 }
