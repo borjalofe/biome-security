@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/manifest_schema.json",
+  "version": 1,
+  "plugins": {
+    "rules": [{ "noHtmlSinkProp": "./rules/no-html-sink-prop.grit" }],
+    "presets": {
+      "recommended": ["noHtmlSinkProp"]
+    }
+  }
+}

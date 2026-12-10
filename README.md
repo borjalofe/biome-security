@@ -39,8 +39,9 @@ Every rule ships as `warn`: visible in a normal `biome lint` run and non-blockin
 
 ## Rules
 
-| Rule (config key) | Severity | Catches | Does not catch |
-| --- | --- | --- | --- |
+| Rule (config key)                                   | Severity | Catches                                                                                                                                                                                                                                                                                                                                                    | Does not catch                                                                                                                                                                             |
+| --------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`noHtmlSinkProp`](docs/rules/no-html-sink-prop.md) | `warn`   | A simple assignment to `innerHTML` or `outerHTML`, including the inline computed key `el['innerHTML']`, where the value is neither a string literal nor a template literal without a substitution. The value may be an identifier, a concatenation, a template substitution, a call, or a non-string literal such as `42`; a sanitizer call still reports. | A string or substitution-free template literal, a compound assignment such as `+=`, a key held in a variable, and any value that arrives through a wrapper, a class field or another file. |
 
 ## Testing
 
@@ -49,6 +50,17 @@ npm test
 ```
 
 The harness lints each fixture and compares the reported lines with a declared expectation, so adding a rule means adding data, not new test plumbing.
+
+## Releasing
+
+`.github/workflows/publish.yml` publishes on a `v*` tag, so a release is a tag that matches the `version` in `package.json`:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The job runs the suite, refuses a tag that disagrees with `package.json`, and publishes with `--provenance`. It authenticates with the `NPM_TOKEN` repository secret, an npm automation token with publish rights on this package. When that secret is missing the job stops before `npm publish`, rather than midway through it with a 401.
 
 ## License
 
