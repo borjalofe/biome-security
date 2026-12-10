@@ -24,39 +24,34 @@
 engine biome(1.0)
 language js
 
+// The three branches share this predicate instead of repeating it, so refining what counts as a
+// static value cannot leave one sink behind. Written as a predicate rather than a `pattern` because
+// a pattern invoked inside a `where` block fails to compile on Biome 2.6.10.
+predicate nonStaticValue($value) {
+  $value <: not JsStringLiteralExpression(),
+  not and {
+    $value <: JsTemplateExpression(elements=$elements),
+    not $elements <: some { JsTemplateElement() }
+  }
+}
+
 or {
   JsCallExpression(callee=$callee, arguments=$args) as $call where {
     $callee <: `document.write`,
     $args <: JsCallArguments(args=$list),
-    $list <: some $arg where {
-      $arg <: not JsStringLiteralExpression(),
-      not and {
-        $arg <: JsTemplateExpression(elements=$elements),
-        not $elements <: some { JsTemplateElement() }
-      }
-    },
+    $list <: some $arg where { nonStaticValue($arg) },
     register_diagnostic(span=$call, message="document.write parses its argument as markup, so a non-static value can execute attacker-controlled code. Build a DOM node with createElement and textContent, or sanitize the markup first.", severity="warn")
   },
   JsCallExpression(callee=$callee, arguments=$args) as $call where {
     $callee <: `document.writeln`,
     $args <: JsCallArguments(args=$list),
-    $list <: some $arg where {
-      $arg <: not JsStringLiteralExpression(),
-      not and {
-        $arg <: JsTemplateExpression(elements=$elements),
-        not $elements <: some { JsTemplateElement() }
-      }
-    },
+    $list <: some $arg where { nonStaticValue($arg) },
     register_diagnostic(span=$call, message="document.writeln parses its argument as markup, so a non-static value can execute attacker-controlled code. Build a DOM node with createElement and textContent, or sanitize the markup first.", severity="warn")
   },
   JsCallExpression(callee=$callee, arguments=$args) as $call where {
     $callee <: `$el.insertAdjacentHTML`,
     $args <: JsCallArguments(args=[$position, $val]),
-    $val <: not JsStringLiteralExpression(),
-    not and {
-      $val <: JsTemplateExpression(elements=$elements),
-      not $elements <: some { JsTemplateElement() }
-    },
+    nonStaticValue($val),
     register_diagnostic(span=$call, message="insertAdjacentHTML parses its markup argument, so a non-static value can execute attacker-controlled code. Use insertAdjacentText for text, or sanitize the markup first.", severity="warn")
   }
 }

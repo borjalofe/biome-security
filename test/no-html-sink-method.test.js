@@ -1,5 +1,6 @@
-// S4 and S5: the positive fixture reports exactly its four sink lines and exits 1 under
-// `--error-on-warnings`; the safe fixture reports nothing and exits 0.
+// Two jobs for the same rule: the positive fixture reports exactly its four sink lines and exits
+// 1 under `--error-on-warnings`, and the safe fixture reports nothing and exits 0. Both fixtures
+// reproduce the acceptance table of issue #15, one row per line.
 export const jobs = [
   {
     name: "noHtmlSinkMethod positive fixture",
