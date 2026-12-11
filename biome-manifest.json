@@ -3,17 +3,29 @@
   "version": 1,
   "plugins": {
     "rules": [
-      { "noHtmlSinkProp": "./rules/no-html-sink-prop.grit" },
-      { "noHtmlSinkMethod": "./rules/no-html-sink-method.grit" },
-      { "noDynamicImport": "./rules/no-dynamic-import.grit" },
-      { "noChildProcessNonliteral": "./rules/no-child-process-nonliteral.grit" }
+      {
+        "noHtmlSinkProp": "./rules/no-html-sink-prop.grit"
+      },
+      {
+        "noHtmlSinkMethod": "./rules/no-html-sink-method.grit"
+      },
+      {
+        "noDynamicImport": "./rules/no-dynamic-import.grit"
+      },
+      {
+        "noChildProcessNonliteral": "./rules/no-child-process-nonliteral.grit"
+      },
+      {
+        "noCryptoPrng": "./rules/no-crypto-prng.grit"
+      }
     ],
     "presets": {
       "recommended": [
         "noHtmlSinkProp",
         "noHtmlSinkMethod",
         "noDynamicImport",
-        "noChildProcessNonliteral"
+        "noChildProcessNonliteral",
+        "noCryptoPrng"
       ]
     }
   }
