@@ -6,7 +6,7 @@ export const jobs = [
     name: "noChildProcessNonliteral positive fixture",
     ruleFile: "rules/no-child-process-nonliteral.grit",
     fixture: "fixtures/no-child-process-nonliteral.js",
-    expectedLines: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    expectedLines: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
     expectExit: 1,
   },
   {

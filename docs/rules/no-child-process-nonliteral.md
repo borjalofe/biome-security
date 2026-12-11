@@ -26,7 +26,7 @@ The rule matches the call, so it reaches the three shapes the issue names:
 - a call on an object: `cp.execFile(payload, [])`, `child_process.spawnSync(cmd)`;
 - a call made on the `require` expression itself: `require("node:child_process").exec(payload)`.
 
-Six of the seven sinks report on any receiver: `execFile`, `execFileSync`, `spawn`, `spawnSync` and `fork`, plus their bare forms. `exec` and `execSync` report on the `child_process` receiver, on `require("child_process")` and on `require("node:child_process")`, and as bare calls.
+`execSync`, `execFile`, `execFileSync`, `spawn`, `spawnSync` and `fork` report on any receiver, bare or as a member call, including a call made on the `require` expression itself. `exec` is the exception: it reports on the `child_process` receiver, on `require("child_process")` and on `require("node:child_process")`, and as a bare call.
 
 ## What it does not catch
 

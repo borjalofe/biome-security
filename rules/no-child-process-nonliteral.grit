@@ -12,11 +12,12 @@
 //
 // One boundary is deliberate and measured: `<object>.exec` is also `RegExp.prototype.exec`, so
 // reporting every member call named `exec` would fire on every `pattern.exec(input)` in an ordinary
-// project. `exec` and `execSync` are therefore reported only on the `child_process` receiver or
-// through `require(...)`; the six unambiguous names report on any receiver. The consequence is
-// pinned in the safe fixture: `const cp = require("child_process"); cp.exec(payload)` is not
-// reported, while `cp.execFile(payload, [])` is. The alternative, matching `<anything>.exec`, would
-// make the recommended preset unusable on code that uses regular expressions.
+// project. `exec` alone is therefore reported only on the `child_process` receiver, through
+// `require(...)` and bare; `execSync` and the five remaining names report on any receiver. The
+// consequence is pinned in the safe fixture: `const cp = require("child_process"); cp.exec(payload)`
+// is not reported, while `cp.execSync(cmd)` and `cp.execFile(payload, [])` are. The alternative,
+// matching `<anything>.exec`, would make the recommended preset unusable on code that uses regular
+// expressions.
 //
 // The value guard is the one the other rules use: a string literal and a substitution-free
 // template literal stay silent, everything else reports.
@@ -34,21 +35,21 @@ predicate nonStaticValue($value) {
 JsCallExpression(callee=$callee, arguments=JsCallArguments(args=[$first, ...])) as $call where {
   or {
     $callee <: `child_process.exec`,
-    $callee <: `child_process.execSync`,
     $callee <: `require("child_process").exec`,
     $callee <: `require("node:child_process").exec`,
     $callee <: `exec`,
+    $callee <: `$obj.execSync`,
     $callee <: `execSync`,
-    $callee <: `execFile`,
-    $callee <: `execFileSync`,
-    $callee <: `spawn`,
-    $callee <: `spawnSync`,
-    $callee <: `fork`,
     $callee <: `$obj.execFile`,
+    $callee <: `execFile`,
     $callee <: `$obj.execFileSync`,
+    $callee <: `execFileSync`,
     $callee <: `$obj.spawn`,
+    $callee <: `spawn`,
     $callee <: `$obj.spawnSync`,
-    $callee <: `$obj.fork`
+    $callee <: `spawnSync`,
+    $callee <: `$obj.fork`,
+    $callee <: `fork`
   },
   nonStaticValue($first),
   register_diagnostic(span=$call, message="A child_process command built from runtime data reaches the shell as a string, so a value from a request becomes a command line. Pass the command as a literal and the data as separate arguments, for example execFile(\"git\", [\"log\", ref]), or drop the shell entirely.", severity="warn")

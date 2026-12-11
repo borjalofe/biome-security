@@ -10,6 +10,8 @@ cp.execFile(payload, []);
 child_process.exec(payload);
 require("node:child_process").exec(payload);
 execFileSync(payload);
+cp.execSync(cmd);
+require("node:child_process").execSync(payload);
 child_process.spawnSync(cmd);
 cp.fork(mod);
 exec(payload, { shell: true });
