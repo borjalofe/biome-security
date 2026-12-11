@@ -4,10 +4,11 @@
   "plugins": {
     "rules": [
       { "noHtmlSinkProp": "./rules/no-html-sink-prop.grit" },
-      { "noHtmlSinkMethod": "./rules/no-html-sink-method.grit" }
+      { "noHtmlSinkMethod": "./rules/no-html-sink-method.grit" },
+      { "noDynamicImport": "./rules/no-dynamic-import.grit" }
     ],
     "presets": {
-      "recommended": ["noHtmlSinkProp", "noHtmlSinkMethod"]
+      "recommended": ["noHtmlSinkProp", "noHtmlSinkMethod", "noDynamicImport"]
     }
   }
 }
