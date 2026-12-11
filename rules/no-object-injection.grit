@@ -1,0 +1,61 @@
+// noObjectInjection: a write through a computed member whose key is not a literal.
+//
+// `obj[userKey] = value` reaches a property whose name comes from data, and the same holds for the
+// compound forms, the update forms and `delete`. That is the shape a prototype-pollution or an
+// attacker-chosen-field report starts from: the caller decides which property is written. A string
+// or a substitution-free template literal names the property at the call site, and a static member
+// such as `obj.key` does too, so those stay silent.
+//
+// The write side of an assignment is not an expression node. `obj[userKey] = value` and
+// `obj[userKey] += 1` put a `JsComputedMemberAssignment` on the left, so a rule that looks for a
+// `JsComputedMemberExpression` there compiles and matches nothing. `settings[payload].enabled` is a
+// static member whose object is the computed member, which is why the check lives here as an
+// existence question over the whole write target instead of a match on one node: a target that
+// nests reports once, and a literal key in front does not mask a non-literal key behind it.
+//
+// `delete` is separate: its argument is a plain expression inside a `JsUnaryExpression`, and that
+// node has no bindable operator field, so the keyword is recognized by the node text. `!obj[userKey]`
+// and `typeof obj[userKey]` are reads and stay silent.
+//
+// A numeric literal key stays silent. The shared guard accepts only string and template literals,
+// and reporting `store[0]` would fire on every constant index in a project while a number cannot
+// name `__proto__`. `arr[i] = value` still reports, which is the documented false positive.
+engine biome(1.0)
+language js
+
+predicate nonStaticValue($value) {
+  $value <: not JsStringLiteralExpression(),
+  $value <: not JsNumberLiteralExpression(),
+  not and {
+    $value <: JsTemplateExpression(elements=$elements),
+    not $elements <: some { JsTemplateElement() }
+  }
+}
+
+predicate nonLiteralComputedKey($target) {
+  or {
+    $target <: contains JsComputedMemberAssignment(member=$key),
+    $target <: contains JsComputedMemberExpression(member=$key)
+  },
+  nonStaticValue($key)
+}
+
+or {
+  JsAssignmentExpression(left=$left) as $node where {
+    nonLiteralComputedKey($left),
+    register_diagnostic(span=$node, message="This writes a property whose name is not a literal, so the caller decides which property is reached. Name the property with a string literal or a substitution-free template literal, or keep the name in a map the code owns.", severity="warn")
+  },
+  JsPostUpdateExpression(operand=$operand) as $node where {
+    nonLiteralComputedKey($operand),
+    register_diagnostic(span=$node, message="This writes a property whose name is not a literal, so the caller decides which property is reached. Name the property with a string literal or a substitution-free template literal, or keep the name in a map the code owns.", severity="warn")
+  },
+  JsPreUpdateExpression(operand=$operand) as $node where {
+    nonLiteralComputedKey($operand),
+    register_diagnostic(span=$node, message="This writes a property whose name is not a literal, so the caller decides which property is reached. Name the property with a string literal or a substitution-free template literal, or keep the name in a map the code owns.", severity="warn")
+  },
+  JsUnaryExpression() as $node where {
+    $node <: r"delete[\s\S]*",
+    nonLiteralComputedKey($node),
+    register_diagnostic(span=$node, message="This deletes a property whose name is not a literal, so the caller decides which property is reached. Name the property with a string literal or a substitution-free template literal, or keep the name in a map the code owns.", severity="warn")
+  }
+}

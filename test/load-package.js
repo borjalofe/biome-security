@@ -30,6 +30,7 @@ const samples = {
   noDynamicImport: "import(payload);\n",
   noChildProcessNonliteral: "exec(payload);\n",
   noCryptoPrng: "crypto.pseudoRandomBytes(16);\n",
+  noObjectInjection: "box[userKey] = value;\n",
 };
 
 // `undefined` means pass; a string is the failure detail.
