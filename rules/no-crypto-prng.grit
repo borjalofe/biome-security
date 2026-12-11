@@ -1,0 +1,30 @@
+// noCryptoPrng: a call to the deprecated crypto generator instead of randomBytes.
+//
+// `crypto.pseudoRandomBytes` is the legacy name Node keeps as a deprecated alias of `randomBytes`,
+// and `crypto.prng` is its older spelling. Both say "pseudorandom", both are unsupported, and
+// eslint-plugin-security reports them with `detect-pseudoRandomBytes`. Biome 2.6.10 has no rule
+// that looks at which crypto generator was chosen; `security/noSecrets` inspects literal values,
+// not the function that produced them.
+//
+// The receiver is deliberately unconstrained. An explicit `crypto.` arm would miss the canonical
+// alias `const c = require("node:crypto"); c.pseudoRandomBytes(16)` and the `require(...)` object,
+// which is the shape a security rule has to catch. The cost is a boundary this header states and
+// the fixtures pin: the rule matches the name, not the module, so a foreign `someLib.prng(16)`
+// reports too. GritQL has no dataflow and no type information, so the module behind a receiver is
+// not knowable.
+//
+// There is no argument guard, unlike the sink rules in this package. The risk here is which
+// generator was chosen, not whether the argument is static: `pseudoRandomBytes(16)` takes a size,
+// and a literal size is not a mitigation.
+engine biome(1.0)
+language js
+
+JsCallExpression(callee=$callee) as $call where {
+  or {
+    $callee <: `$obj.pseudoRandomBytes`,
+    $callee <: `pseudoRandomBytes`,
+    $callee <: `$obj.prng`,
+    $callee <: `prng`
+  },
+  register_diagnostic(span=$call, message="crypto.pseudoRandomBytes and crypto.prng are deprecated aliases that name a pseudo-random generator and are no longer supported. Use crypto.randomBytes, crypto.randomUUID or crypto.getRandomValues, which state the guarantee the caller gets.", severity="warn")
+}
