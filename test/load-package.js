@@ -28,6 +28,7 @@ const samples = {
   noHtmlSinkProp: sink,
   noHtmlSinkMethod: "document.write(payload);\n",
   noDynamicImport: "import(payload);\n",
+  noChildProcessNonliteral: "exec(payload);\n",
 };
 
 // `undefined` means pass; a string is the failure detail.
