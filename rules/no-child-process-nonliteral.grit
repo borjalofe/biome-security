@@ -1,0 +1,55 @@
+// noChildProcessNonliteral: a child_process call whose command or file argument is not a literal.
+//
+// A command assembled from runtime data reaches the shell as a string, so a request parameter
+// becomes a command line. Biome 2.6.10 has no rule for the child_process module at all, which is
+// what this rule covers.
+//
+// The call is matched as a JsCallExpression and its first argument is bound with
+// `arguments=JsCallArguments(args=[$first, ...])`, so the option form `exec(cmd, { shell: true })`
+// still reports. A snippet callee metavar in member position works, so `$callee <: `$obj.spawn``
+// matches any receiver, and a bare snippet `$callee <: `spawn`` matches only a reference
+// identifier, never the property of a member call.
+//
+// One boundary is deliberate and measured: `<object>.exec` is also `RegExp.prototype.exec`, so
+// reporting every member call named `exec` would fire on every `pattern.exec(input)` in an ordinary
+// project. `exec` and `execSync` are therefore reported only on the `child_process` receiver or
+// through `require(...)`; the six unambiguous names report on any receiver. The consequence is
+// pinned in the safe fixture: `const cp = require("child_process"); cp.exec(payload)` is not
+// reported, while `cp.execFile(payload, [])` is. The alternative, matching `<anything>.exec`, would
+// make the recommended preset unusable on code that uses regular expressions.
+//
+// The value guard is the one the other rules use: a string literal and a substitution-free
+// template literal stay silent, everything else reports.
+engine biome(1.0)
+language js
+
+predicate nonStaticValue($value) {
+  $value <: not JsStringLiteralExpression(),
+  not and {
+    $value <: JsTemplateExpression(elements=$elements),
+    not $elements <: some { JsTemplateElement() }
+  }
+}
+
+JsCallExpression(callee=$callee, arguments=JsCallArguments(args=[$first, ...])) as $call where {
+  or {
+    $callee <: `child_process.exec`,
+    $callee <: `child_process.execSync`,
+    $callee <: `require("child_process").exec`,
+    $callee <: `require("node:child_process").exec`,
+    $callee <: `exec`,
+    $callee <: `execSync`,
+    $callee <: `execFile`,
+    $callee <: `execFileSync`,
+    $callee <: `spawn`,
+    $callee <: `spawnSync`,
+    $callee <: `fork`,
+    $callee <: `$obj.execFile`,
+    $callee <: `$obj.execFileSync`,
+    $callee <: `$obj.spawn`,
+    $callee <: `$obj.spawnSync`,
+    $callee <: `$obj.fork`
+  },
+  nonStaticValue($first),
+  register_diagnostic(span=$call, message="A child_process command built from runtime data reaches the shell as a string, so a value from a request becomes a command line. Pass the command as a literal and the data as separate arguments, for example execFile(\"git\", [\"log\", ref]), or drop the shell entirely.", severity="warn")
+}
