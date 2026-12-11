@@ -2,8 +2,11 @@
 //
 // Every `test/*.test.js` module declares jobs as `{ ruleFile, fixture, expectedLines, expectExit }`
 // and this harness runs them. A job lints the fixture with only the declared GritQL rule active,
-// then compares the exact set of reported line numbers and the exit code. Adding a rule means
-// adding data, not new test plumbing.
+// then compares the exact set of reported line numbers, the number of diagnostics each of those
+// lines carries, and the exit code. One diagnostic per reported line is required: a rule that
+// reports the same line twice per call is a defect this harness names instead of hiding, which is
+// why the counts are compared and not just the set of lines. Adding a rule means adding data, not
+// new test plumbing.
 //
 // The assertion reads `--reporter=json`, so it does not depend on human-readable output formatting.
 import { execFile } from "node:child_process";
@@ -98,7 +101,7 @@ async function lint(job) {
       };
     }
 
-    const lines = new Set();
+    const counts = new Map();
     for (const diagnostic of report.diagnostics ?? []) {
       const path = diagnostic.location?.path;
       if (typeof path !== "string" || resolve(workDir, path) !== targetPath) {
@@ -108,10 +111,14 @@ async function lint(job) {
       if (line === undefined) {
         return { error: `diagnostic without a resolvable line: ${JSON.stringify(diagnostic)}` };
       }
-      lines.add(line);
+      counts.set(line, (counts.get(line) ?? 0) + 1);
     }
 
-    return { actualLines: [...lines].sort((a, b) => a - b), exitCode };
+    return {
+      actualLines: [...counts.keys()].sort((a, b) => a - b),
+      actualCounts: counts,
+      exitCode,
+    };
   } finally {
     await rm(workDir, { recursive: true, force: true });
   }
@@ -162,8 +169,10 @@ async function main() {
       expectedLines.length === result.actualLines.length &&
       expectedLines.every((line, index) => line === result.actualLines[index]);
     const exitMatches = result.exitCode === job.expectExit;
+    const repeated = result.actualLines.filter((line) => result.actualCounts.get(line) !== 1);
+    const countsMatch = repeated.length === 0;
 
-    if (linesMatch && exitMatches) {
+    if (linesMatch && countsMatch && exitMatches) {
       console.log(`PASS ${job.name}`);
       console.log(
         `  ${job.fixture} reported ${formatLines(result.actualLines)}, exit ${result.exitCode}`,
@@ -177,6 +186,13 @@ async function main() {
     if (!linesMatch) {
       console.error(`  expected lines: ${formatLines(expectedLines)}`);
       console.error(`  actual lines:   ${formatLines(result.actualLines)}`);
+    }
+    if (!countsMatch) {
+      for (const line of repeated) {
+        console.error(
+          `  line ${line} reported ${result.actualCounts.get(line)} times, expected once`,
+        );
+      }
     }
     if (!exitMatches) {
       console.error(`  expected exit: ${job.expectExit}`);
