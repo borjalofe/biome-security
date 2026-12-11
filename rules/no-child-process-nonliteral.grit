@@ -52,5 +52,5 @@ JsCallExpression(callee=$callee, arguments=JsCallArguments(args=[$first, ...])) 
     $callee <: `fork`
   },
   nonStaticValue($first),
-  register_diagnostic(span=$call, message="A child_process command built from runtime data reaches the shell as a string, so a value from a request becomes a command line. Pass the command as a literal and the data as separate arguments, for example execFile(\"git\", [\"log\", ref]), or drop the shell entirely.", severity="warn")
+  register_diagnostic(span=$call, message="A child_process command built from runtime data reaches the shell as a string, so a value from a request becomes a command line. Pass the command as a literal and the data as separate arguments, for example execFile('git', ['log', ref]), or drop the shell entirely.", severity="warn")
 }
