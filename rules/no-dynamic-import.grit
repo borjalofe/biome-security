@@ -1,0 +1,36 @@
+// noDynamicImport: `import()` calls whose specifier is not a static string.
+//
+// `import()` with a computed specifier loads a module chosen at runtime, so a request parameter
+// becomes a module path. Biome 2.6.10 covers the `require()` half with `nursery/noDynamicRequire`
+// and does not inspect `import()` at all, which is the half this rule covers.
+//
+// The node is `JsImportCallExpression`, not `JsCallExpression`: a probe with five `import()` calls
+// matched zero under `JsCallExpression` and five under `JsImportCallExpression`. Its argument list
+// is reached through `arguments=JsCallArguments(args=[$spec, ...])`, which binds the first argument
+// and keeps matching when import options follow. The stricter `args=[$spec]` compiles but silently
+// skips every `import(specifier, options)` call, so it is not used.
+//
+// The value guard is the one from noHtmlSinkProp and noHtmlSinkMethod. It excludes a static string
+// by JsStringLiteralExpression, which covers both `"./a.js"` and `'./a.js'`, and excludes a
+// template literal only when it has no interpolated element, so `` `./static.js` `` stays silent
+// while `` `./mods/${name}.js` `` reports. Everything else reports: an identifier, a concatenation,
+// a call including a sanitizer, and a non-string literal such as `42`.
+// GritQL has no dataflow here, so the specifier is what the rule sees, not where it came from.
+//
+// `require()` calls are out of scope on purpose: `nursery/noDynamicRequire` already reports them,
+// and the fixture pins that this rule stays silent on both the static and the computed form.
+engine biome(1.0)
+language js
+
+predicate nonStaticValue($value) {
+  $value <: not JsStringLiteralExpression(),
+  not and {
+    $value <: JsTemplateExpression(elements=$elements),
+    not $elements <: some { JsTemplateElement() }
+  }
+}
+
+JsImportCallExpression(arguments=JsCallArguments(args=[$spec, ...])) as $call where {
+  nonStaticValue($spec),
+  register_diagnostic(span=$call, message="import() resolves its specifier at runtime, so a value that is not a static string selects the module. Map the allowed names to known modules with an explicit object or switch so an attacker cannot reach anything outside the map.", severity="warn")
+}

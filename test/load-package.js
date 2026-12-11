@@ -27,6 +27,7 @@ const sink = "document.body.innerHTML = payload;\n";
 const samples = {
   noHtmlSinkProp: sink,
   noHtmlSinkMethod: "document.write(payload);\n",
+  noDynamicImport: "import(payload);\n",
 };
 
 // `undefined` means pass; a string is the failure detail.
