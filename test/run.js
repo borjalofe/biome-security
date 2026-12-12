@@ -5,8 +5,10 @@
 // then compares the exact set of reported line numbers, the number of diagnostics each of those
 // lines carries, and the exit code. One diagnostic per reported line is required: a rule that
 // reports the same line twice per call is a defect this harness names instead of hiding, which is
-// why the counts are compared and not just the set of lines. Adding a rule means adding data, not
-// new test plumbing.
+// why the counts are compared and not just the set of lines. Every diagnostic message must also be
+// printable single-line text, because Biome 2.6.10 mangles a message that carries an escaped double
+// quote and hands the mangled string to both reporters, where no other assertion would see it.
+// Adding a rule means adding data, not new test plumbing.
 //
 // The assertion reads `--reporter=json`, so it does not depend on human-readable output formatting.
 import { execFile } from "node:child_process";
@@ -24,6 +26,15 @@ const biome = join(root, "node_modules", ".bin", "biome");
 
 function formatLines(lines) {
   return `[${lines.join(",")}]`;
+}
+
+// A diagnostic the consumer reads must be printable single-line text. Comparing code points keeps
+// the check itself free of the control characters it rejects.
+function isPrintableText(text) {
+  return [...text].every((character) => {
+    const code = character.codePointAt(0);
+    return code >= 0x20 && code !== 0x7f;
+  });
 }
 
 // The JSON reporter reports `location.start.line` directly. Older shapes report a byte span, so
@@ -102,6 +113,7 @@ async function lint(job) {
     }
 
     const counts = new Map();
+    const messageErrors = [];
     for (const diagnostic of report.diagnostics ?? []) {
       const path = diagnostic.location?.path;
       if (typeof path !== "string" || resolve(workDir, path) !== targetPath) {
@@ -112,11 +124,22 @@ async function lint(job) {
         return { error: `diagnostic without a resolvable line: ${JSON.stringify(diagnostic)}` };
       }
       counts.set(line, (counts.get(line) ?? 0) + 1);
+
+      // The reporters take the message from the same decoded string, so a corrupted message is a
+      // corrupted diagnostic for the consumer. Biome 2.6.10 turns an escaped double quote in the
+      // GritQL message into control characters; printable single-line text is the contract.
+      const message = diagnostic.message;
+      if (typeof message !== "string" || message.length === 0) {
+        messageErrors.push(`line ${line}: diagnostic carries no message`);
+      } else if (!isPrintableText(message)) {
+        messageErrors.push(`line ${line}: message is not printable: ${JSON.stringify(message)}`);
+      }
     }
 
     return {
       actualLines: [...counts.keys()].sort((a, b) => a - b),
       actualCounts: counts,
+      messageErrors,
       exitCode,
     };
   } finally {
@@ -171,8 +194,9 @@ async function main() {
     const exitMatches = result.exitCode === job.expectExit;
     const repeated = result.actualLines.filter((line) => result.actualCounts.get(line) !== 1);
     const countsMatch = repeated.length === 0;
+    const messagesMatch = result.messageErrors.length === 0;
 
-    if (linesMatch && countsMatch && exitMatches) {
+    if (linesMatch && countsMatch && messagesMatch && exitMatches) {
       console.log(`PASS ${job.name}`);
       console.log(
         `  ${job.fixture} reported ${formatLines(result.actualLines)}, exit ${result.exitCode}`,
@@ -197,6 +221,9 @@ async function main() {
     if (!exitMatches) {
       console.error(`  expected exit: ${job.expectExit}`);
       console.error(`  actual exit:   ${result.exitCode}`);
+    }
+    for (const messageError of result.messageErrors) {
+      console.error(`  ${messageError}`);
     }
   }
 

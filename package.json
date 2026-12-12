@@ -1,6 +1,6 @@
 {
   "name": "biome-security",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Security lint rules for Biome, packaged as a GritQL plugin.",
   "license": "MIT",
   "type": "module",
@@ -10,7 +10,8 @@
   "files": [
     "biome-manifest.json",
     "rules",
-    "docs/rules"
+    "docs/rules",
+    "docs/quickstart.md"
   ],
   "keywords": [
     "biome",

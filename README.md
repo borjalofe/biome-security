@@ -4,7 +4,7 @@ Security lint rules for [Biome](https://biomejs.dev), packaged as a plugin and w
 
 ## Status
 
-Pre-release. Rules land one at a time, one pull request per rule. The 1.0.0 parity pack and the later milestones are tracked in the repository milestones.
+1.0.0. Six rules, one pull request each, with the fixtures and docs that pin where each rule fires and where it stays silent. The remaining milestones are tracked in the repository milestones.
 
 ## Requirements
 
@@ -14,8 +14,10 @@ Pre-release. Rules land one at a time, one pull request per rule. The 1.0.0 pari
 ## Install
 
 ```sh
-npm install --save-dev biome-security
+npm install --save-dev biome-security @biomejs/biome
 ```
+
+Biome 2.6.0 or newer is the first version that loads a plugin package from `node_modules`. A runnable example per rule, with the message it produces and the exit code, is in [`docs/quickstart.md`](docs/quickstart.md).
 
 ## Usage
 
@@ -35,7 +37,13 @@ Or pick rules one by one, so the diff of what you adopt stays visible in review:
 }
 ```
 
-Every rule ships as `warn`: visible in a normal `biome lint` run and non-blocking. CI gets the blocking behaviour from `biome lint --error-on-warnings`, so one set of rules serves both environments. The reasoning is in `docs/adr/0001-distribution-and-severity.md`.
+Every rule ships as `warn`: visible in a normal `biome lint` run and non-blocking, so one set of rules serves local and CI. The blocking behaviour comes from the runner:
+
+```sh
+npx biome lint --error-on-warnings .
+```
+
+`biome ci` already exits 1 when it emits a warning, so a project that gates on `biome ci` needs no extra flag. The reasoning is in `docs/adr/0001-distribution-and-severity.md`.
 
 ## Rules
 
@@ -54,18 +62,18 @@ Every rule ships as `warn`: visible in a normal `biome lint` run and non-blockin
 npm test
 ```
 
-The harness lints each fixture and compares the reported lines with a declared expectation, so adding a rule means adding data, not new test plumbing.
+The harness lints each fixture, compares the reported lines and their diagnostic count with a declared expectation, and refuses a diagnostic whose message is not printable single-line text, so adding a rule means adding data, not new test plumbing.
 
 ## Releasing
 
 `.github/workflows/publish.yml` publishes on a `v*` tag, so a release is a tag that matches the `version` in `package.json`:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-The job runs the suite, refuses a tag that disagrees with `package.json`, and publishes with `--provenance`. It authenticates with the `NPM_TOKEN` repository secret, an npm automation token with publish rights on this package. When that secret is missing the job stops before `npm publish`, rather than midway through it with a 401.
+The job runs the suite, refuses a tag that disagrees with `package.json`, and publishes with `--provenance`, which is where the attestation on the registry page comes from. It authenticates with the `NPM_TOKEN` repository secret, an npm automation token with publish rights on this package. When that secret is missing the job stops before `npm publish`, rather than midway through it with a 401.
 
 ## License
 
