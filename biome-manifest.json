@@ -23,6 +23,9 @@
       },
       {
         "noPostmessageWildcard": "./rules/no-postmessage-wildcard.grit"
+      },
+      {
+        "noUnsafeTlsOption": "./rules/no-unsafe-tls-option.grit"
       }
     ],
     "presets": {
@@ -33,7 +36,8 @@
         "noChildProcessNonliteral",
         "noCryptoPrng",
         "noObjectInjection",
-        "noPostmessageWildcard"
+        "noPostmessageWildcard",
+        "noUnsafeTlsOption"
       ]
     }
   }
