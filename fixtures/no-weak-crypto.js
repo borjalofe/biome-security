@@ -13,3 +13,4 @@ crypto.createSign("sha1");
 alias.createHash("MD5");
 createHash("sha1");
 crypto.createHmac("sha1", key);
+crypto.createCipheriv("aes-256-gcm", key, "md5");

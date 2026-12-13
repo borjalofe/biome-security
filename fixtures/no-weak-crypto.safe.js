@@ -17,3 +17,8 @@ helper("md5");
 crypto.createHashx("md5");
 const options = { algorithm: "md5" };
 const digest = "md5";
+crypto.createCipheriv("aes-256-gcm", key, "destroyer");
+crypto.createCipheriv("des3", key, iv);
+ns.mod.createHash("md5");
+require("node:crypto").createHash("md5");
+crypto.pbkdf2Sync("pw", "salt", 1000, 32, "sha256");

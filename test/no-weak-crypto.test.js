@@ -7,7 +7,7 @@ export const jobs = [
     name: "noWeakCrypto positive fixture",
     ruleFile: "rules/no-weak-crypto.grit",
     fixture: "fixtures/no-weak-crypto.js",
-    expectedLines: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    expectedLines: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
     expectExit: 1,
   },
   {

@@ -5,20 +5,24 @@
 // choice. Biome 2.6.10 has no rule that looks at algorithm names; `security/noSecrets` inspects
 // literal values and never reads this argument.
 //
-// Two decisions are measured and pinned by the fixtures:
+// Every decision and every silence below is pinned by a fixture line:
 //
-// - The callee is matched by an anchored regex on its source text, so the receiver stays
-//   unconstrained (`crypto.`, an alias, or a bare `createHash`) while a name that only looks
+// - The callee is matched by an anchored regex on its source text. The receiver shape it accepts is
+//   a bare callee or one identifier segment (`crypto.createHash`, `alias.createHash`); a deeper
+//   namespace (`ns.mod.createHash` or `require("node:crypto").createHash`) never matches, because
+//   the regex admits at most one dotted segment and no call expression. A name that only looks
 //   similar stays silent. GritQL has no type information, so the module behind a receiver is not
 //   knowable.
 // - The weak name is matched by an anchored, case-insensitive regex over the argument list. The
 //   `des` forms need a separator before a suffix, so `des-cbc` and `des-ede3-cbc` report while
-//   `destroyer` does not. A name held in a variable never reaches the rule.
+//   `destroyer` does not; the separator rule also leaves the `des3` spelling silent. A name held in
+//   a variable never reaches the rule.
 //
 // `arguments=[$algo, ...]` does not compile to anything on this engine version: it produces a rule
 // that silently reports nothing, which is worse than a coarse match. The rule therefore checks the
 // argument list with `contains`, so a weak name anywhere in the arguments reports. In practice the
-// algorithm is the first argument, and the docs state the boundary.
+// algorithm is the first argument, and both the docs and a positive fixture line state the
+// boundary.
 engine biome(1.0)
 language js
 
