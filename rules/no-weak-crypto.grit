@@ -1,0 +1,33 @@
+// noWeakCrypto: a hashing, signing or cipher call naming a broken algorithm.
+//
+// MD5 and SHA-1 are broken for collision resistance, and DES and RC4 are broken as ciphers. Node
+// still accepts all of them by name, so the call site is the only place a review can catch the
+// choice. Biome 2.6.10 has no rule that looks at algorithm names; `security/noSecrets` inspects
+// literal values and never reads this argument.
+//
+// Every decision and every silence below is pinned by a fixture line:
+//
+// - The callee is matched by an anchored regex on its source text. The receiver shape it accepts is
+//   a bare callee or one identifier segment (`crypto.createHash`, `alias.createHash`); a deeper
+//   namespace (`ns.mod.createHash` or `require("node:crypto").createHash`) never matches, because
+//   the regex admits at most one dotted segment and no call expression. A name that only looks
+//   similar stays silent. GritQL has no type information, so the module behind a receiver is not
+//   knowable.
+// - The weak name is matched by an anchored, case-insensitive regex over the argument list. The
+//   `des` forms need a separator before a suffix, so `des-cbc` and `des-ede3-cbc` report while
+//   `destroyer` does not; the separator rule also leaves the `des3` spelling silent. A name held in
+//   a variable never reaches the rule.
+//
+// `arguments=[$algo, ...]` does not compile to anything on this engine version: it produces a rule
+// that silently reports nothing, which is worse than a coarse match. The rule therefore checks the
+// argument list with `contains`, so a weak name anywhere in the arguments reports. In practice the
+// algorithm is the first argument, and both the docs and a positive fixture line state the
+// boundary.
+engine biome(1.0)
+language js
+
+JsCallExpression(callee=$callee, arguments=$args) as $call where {
+  $callee <: r"(?s)^(?:[A-Za-z_$][\w$]*\.)?create(?:Hash|Hmac|Cipheriv|Sign)$",
+  $args <: contains $algo where $algo <: r"(?is)^[\"'](?:md[45]|sha1|rc[24]|des)(?:[-_.].*)?[\"']$",
+  register_diagnostic(span=$call, message="This algorithm is broken: MD5 and SHA-1 collide in practice, and DES and RC4 are broken ciphers. Use SHA-256 or stronger for integrity, AES-GCM for encryption, and Argon2 or scrypt for passwords.", severity="warn")
+}

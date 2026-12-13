@@ -26,6 +26,9 @@
       },
       {
         "noUnsafeTlsOption": "./rules/no-unsafe-tls-option.grit"
+      },
+      {
+        "noWeakCrypto": "./rules/no-weak-crypto.grit"
       }
     ],
     "presets": {
@@ -37,7 +40,8 @@
         "noCryptoPrng",
         "noObjectInjection",
         "noPostmessageWildcard",
-        "noUnsafeTlsOption"
+        "noUnsafeTlsOption",
+        "noWeakCrypto"
       ]
     }
   }
