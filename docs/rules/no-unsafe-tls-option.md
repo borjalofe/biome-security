@@ -16,6 +16,7 @@ Each row has a fixture line, so the harness asserts it.
 | positive | `new https.Agent({ rejectUnauthorized: false })`                  | reported                                                                            |
 | positive | `const options = { rejectUnauthorized: false }`                   | reported: any object literal, no known callee required                              |
 | positive | `new https.Agent({ keepAlive: true, rejectUnauthorized: false })` | reported: other members do not hide the option                                      |
+| positive | `connect(url, { rejectUnauthorized: false })`                     | reported: the receiver is unconstrained, so any call gets the same treatment        |
 | positive | `{ "rejectUnauthorized": false }`                                 | reported                                                                            |
 | positive | `{ 'rejectUnauthorized': false }`                                 | reported: the key matches in either quote style                                     |
 | positive | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"`                  | reported                                                                            |
