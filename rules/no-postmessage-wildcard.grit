@@ -1,0 +1,29 @@
+// noPostmessageWildcard: postMessage calls whose target origin is the wildcard string literal.
+//
+// A wildcard target origin hands the payload to any origin that owns this frame or the opener, so
+// a value from one site reaches another. Biome 2.6.10 has no rule for postMessage on either side
+// of the channel, which is what this rule covers.
+//
+// The call is matched as a JsCallExpression and its first two arguments are bound with
+// `arguments=JsCallArguments(args=[$data, $origin, ...])`. Every arm below was measured before the
+// fixtures were written: `postMessage(payload, "*")`, `postMessage(payload, '*')` and
+// `postMessage(payload, "*", [buffer])` report, while `postMessage(payload, origin)`,
+// `postMessage(payload)`, `postMessage("*", origin)` and a template-literal origin stay silent.
+//
+// A snippet callee metavar in member position reaches every receiver: `window`, `parent`, `self`,
+// `globalThis`, `window.top`, a frame's `contentWindow` and a `MessagePort` reached through a
+// `window.parent`/`opener` chain. A bare `postMessage(payload, "*")` and a computed key
+// `window["postMessage"](...)` are outside the rule, and the safe fixture pins both.
+//
+// The string literal is the whole test, so a sanitizer in the payload position does not change the
+// finding: the rule reports the origin argument, never the flow of the payload.
+engine biome(1.0)
+language js
+
+JsCallExpression(callee=$callee, arguments=JsCallArguments(args=[
+  $data, $origin, ...
+])) as $call where {
+  $callee <: `$obj.postMessage`,
+  or { $origin <: `"*"`, $origin <: `'*'` },
+  register_diagnostic(span=$call, message="A wildcard target origin hands the payload to any origin that owns this frame or opener, so a value from one site reaches another. Pass the exact origin that should receive it, for example postMessage(payload, 'https://app.example.com').", severity="warn")
+}

@@ -20,6 +20,9 @@
       },
       {
         "noObjectInjection": "./rules/no-object-injection.grit"
+      },
+      {
+        "noPostmessageWildcard": "./rules/no-postmessage-wildcard.grit"
       }
     ],
     "presets": {
@@ -29,7 +32,8 @@
         "noDynamicImport",
         "noChildProcessNonliteral",
         "noCryptoPrng",
-        "noObjectInjection"
+        "noObjectInjection",
+        "noPostmessageWildcard"
       ]
     }
   }
