@@ -1,0 +1,15 @@
+engine biome(1.0)
+language js
+
+or {
+  JsPropertyObjectMember(name=$name, value=$value) as $member where {
+    $name <: r"(?s)^[\"']?rejectUnauthorized[\"']?$",
+    $value <: `false`,
+    register_diagnostic(span=$member, message="Certificate validation is off for this connection, so any certificate is accepted and whoever sits in the path can read and rewrite the traffic. Keep verification on, or trust the right CA with ca: fs.readFileSync('ca.pem').", severity="warn")
+  },
+  JsAssignmentExpression(left=$left, right=$right) as $assign where {
+    $left <: r"(?s)^process\.env\.NODE_TLS_REJECT_UNAUTHORIZED$",
+    or { $right <: `"0"`, $right <: `'0'`, $right <: `0` },
+    register_diagnostic(span=$assign, message="Zeroing this process-wide switch disables certificate validation for every TLS connection in the process, so any certificate is accepted anywhere. Remove it and trust the right CA with ca: fs.readFileSync('ca.pem') on the connections that need it.", severity="warn")
+  }
+}
