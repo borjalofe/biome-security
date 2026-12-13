@@ -1,6 +1,7 @@
 // Safe cases for noUnsafeTlsOption.
-// Every line below keeps certificate validation on, reads the process switch,
-// or shapes the code so the rule stays silent.
+// These are the lines the rule leaves alone, which is not the same as safe code:
+// a ternary or Boolean(0) can still evaluate to false at runtime. The fixture
+// pins rule silence, not semantics.
 const https = require("https");
 const fs = require("fs");
 
@@ -14,6 +15,11 @@ const derived = { rejectUnauthorized: Boolean(0) };
 const named = { rejectUnauthorized: myRejectUnauthorized, other: false };
 const similar = { rejectUnauthorizedx: false };
 const trusted = { ca: fs.readFileSync("ca.pem"), rejectUnauthorized: true };
+const agentOptions = { keepAlive: true };
+agentOptions.rejectUnauthorized = false;
+const configured = { rejectUnauthorized: settings.rejectUnauthorized };
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "1";
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = false;
+process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
+other.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 const current = process.env.NODE_TLS_REJECT_UNAUTHORIZED;

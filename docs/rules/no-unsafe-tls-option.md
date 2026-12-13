@@ -8,33 +8,44 @@ Severity `warn`, the default for every rule in this package: visible in a normal
 
 ## Cases
 
-| Case     | Code                                                              | Result                                                                 |
-| -------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| positive | `https.request(url, { rejectUnauthorized: false })`               | reported                                                               |
-| positive | `new https.Agent({ rejectUnauthorized: false })`                  | reported                                                               |
-| positive | `const options = { rejectUnauthorized: false }`                   | reported: any object literal, no known callee required                 |
-| positive | `new https.Agent({ keepAlive: true, rejectUnauthorized: false })` | reported: other members do not hide the option                         |
-| positive | `{ "rejectUnauthorized": false }`                                 | reported: the key matches in either quote style                        |
-| positive | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"`                  | reported                                                               |
-| positive | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'`                  | reported                                                               |
-| positive | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0`                    | reported: the numeric zero disables validation just as the string does |
-| negative | `{ rejectUnauthorized: true }`                                    | not reported                                                           |
-| negative | `{ rejectUnauthorized: enforce ? false : true }`                  | not reported: the value is not the boolean literal                     |
-| negative | `{ rejectUnauthorized }`                                          | not reported: shorthand carries no literal                             |
-| negative | `{ rejectUnauthorized: (false) }`                                 | not reported: the parenthesized value is a different node              |
-| negative | `{ rejectUnauthorized: Boolean(0) }`                              | not reported: a call, and no dataflow to evaluate it                   |
-| negative | `{ rejectUnauthorizedx: false }`                                  | not reported: the name is anchored                                     |
-| negative | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = "1"`                  | not reported                                                           |
-| negative | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = false`                | not reported: the scope names the two zero forms                       |
-| negative | `const current = process.env.NODE_TLS_REJECT_UNAUTHORIZED`        | not reported: a read, not a write                                      |
+Each row has a fixture line, so the harness asserts it.
+
+| Case     | Code                                                              | Result                                                                              |
+| -------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| positive | `https.request(url, { rejectUnauthorized: false })`               | reported                                                                            |
+| positive | `new https.Agent({ rejectUnauthorized: false })`                  | reported                                                                            |
+| positive | `const options = { rejectUnauthorized: false }`                   | reported: any object literal, no known callee required                              |
+| positive | `new https.Agent({ keepAlive: true, rejectUnauthorized: false })` | reported: other members do not hide the option                                      |
+| positive | `{ "rejectUnauthorized": false }`                                 | reported                                                                            |
+| positive | `{ 'rejectUnauthorized': false }`                                 | reported: the key matches in either quote style                                     |
+| positive | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"`                  | reported                                                                            |
+| positive | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'`                  | reported                                                                            |
+| positive | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0`                    | reported: the numeric zero disables validation just as the string does              |
+| negative | `{ rejectUnauthorized: true }`                                    | not reported                                                                        |
+| negative | `{ rejectUnauthorized: enforce ? false : true }`                  | not reported: the value is not the boolean literal                                  |
+| negative | `{ rejectUnauthorized }`                                          | not reported: shorthand carries no literal                                          |
+| negative | `{ rejectUnauthorized: (false) }`                                 | not reported: the parenthesized value is a different node                           |
+| negative | `{ rejectUnauthorized: Boolean(0) }`                              | not reported: a call, and no dataflow to evaluate it                                |
+| negative | `{ rejectUnauthorized: settings.rejectUnauthorized }`             | not reported: a member expression is not the boolean literal                        |
+| negative | `{ rejectUnauthorizedx: false }`                                  | not reported: the name is anchored                                                  |
+| negative | `agentOptions.rejectUnauthorized = false`                         | not reported: the rule reads object literals and the switch, not member assignments |
+| negative | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = "1"`                  | not reported                                                                        |
+| negative | `process.env.NODE_TLS_REJECT_UNAUTHORIZED = false`                | not reported: only the string and numeric zero literals are covered                 |
+| negative | `process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"`               | not reported: the computed key is not the dot form the rule anchors                 |
+| negative | `other.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"`                    | not reported: the rule anchors `process.env`                                        |
+| negative | `const current = process.env.NODE_TLS_REJECT_UNAUTHORIZED`        | not reported: a read, not a write                                                   |
 
 ## What it does not catch
 
-- `options.rejectUnauthorized = false` on an object built earlier: the rule reads object literals and the process switch, not member assignments.
-- The same option assembled at runtime, from a config file or an environment object. GritQL has no dataflow, so the value never reaches the rule.
+Every silence below has a line in the safe fixture, so a change in the rule shows up as a failing assert rather than a stale sentence.
+
+- `agentOptions.rejectUnauthorized = false` on an object built earlier: the rule reads object literals and the process switch, not member assignments.
+- A value assembled at runtime, as in `{ rejectUnauthorized: settings.rejectUnauthorized }`. GritQL has no dataflow, so the value never reaches the rule.
 - The switch written through a computed key, or on an object other than `process.env`.
-- A parenthesized `(false)`, because the value is no longer the boolean literal node. The safe fixture pins that silence rather than leaving it to chance.
+- A parenthesized `(false)`, because the value is no longer the boolean literal node.
 - Sanitizers and wrappers: the rule reports the sink, not the flow, so a helper around the same value still reports.
+
+Rule silence is not semantic safety: `Boolean(0)` and a ternary can still evaluate to `false` at runtime, and the fixture pins only what the rule can see.
 
 ## How to fix
 
