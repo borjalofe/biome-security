@@ -4,7 +4,7 @@ Security lint rules for [Biome](https://biomejs.dev), packaged as a plugin and w
 
 ## Status
 
-1.0.0 published. Seventeen rules on `main`: the six of 1.0.0, plus `noPostmessageWildcard`, `noUnsafeTlsOption`, `noWeakCrypto`, `noPermissiveCors`, `noOpenRedirect`, `noBufferAllocUnsafe` and `noVmRunInThisContext` and `noDynamicScriptTag` and `noDocumentDomain` , `noDynamicRegexp` and `noNonLiteralFsPath`, which land in 1.1.0. One pull request per rule, with the fixtures and docs that pin where each rule fires and where it stays silent. The remaining milestones are tracked in the repository milestones.
+1.0.0 published. Seventeen rules on `main`: the six of 1.0.0, plus `noPostmessageWildcard`, `noUnsafeTlsOption`, `noWeakCrypto`, `noPermissiveCors`, `noOpenRedirect`, `noBufferAllocUnsafe` and `noVmRunInThisContext` and `noDynamicScriptTag` and `noDocumentDomain`, `noDynamicRegexp` and `noNonLiteralFsPath`, which land in 1.1.0. One pull request per rule, with the fixtures and docs that pin where each rule fires and where it stays silent. The remaining milestones are tracked in the repository milestones.
 
 ## Requirements
 
