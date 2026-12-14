@@ -1,7 +1,7 @@
 # Quickstart
 
-One runnable example per rule, measured against the published package. Each section creates a file,
-lints it, and shows the exact diagnostic the reporter prints.
+One runnable example per rule, measured against the `biome-security` 1.1.0 package. Each section
+creates a file, lints it, and shows the exact diagnostic the reporter prints.
 
 ## Setup
 
@@ -94,21 +94,180 @@ npx biome lint object-injection.js
 Found 1 warning.
 ```
 
-## All six, and the CI gate
+## `noPostmessageWildcard`
 
-The six files from above are in the same directory, so one command reports all of them:
+```sh
+printf '%s\n' 'window.postMessage(payload, "*");' > postmessage-wildcard.js
+npx biome lint postmessage-wildcard.js
+```
+
+```text
+! A wildcard target origin hands the payload to any origin that owns this frame or opener, so a value from one site reaches another. Pass the exact origin that should receive it, for example postMessage(payload, 'https://app.example.com').
+Found 1 warning.
+```
+
+## `noUnsafeTlsOption`
+
+```sh
+printf '%s\n' 'tls.connect({ rejectUnauthorized: false });' > tls-option.js
+npx biome lint tls-option.js
+```
+
+```text
+! Certificate validation is off for this connection, so any certificate is accepted and whoever sits in the path can read and rewrite the traffic. Keep verification on, or trust the right CA with ca: fs.readFileSync('ca.pem').
+Found 1 warning.
+```
+
+## `noWeakCrypto`
+
+```sh
+printf '%s\n' 'crypto.createHash("md5");' > weak-crypto.js
+npx biome lint weak-crypto.js
+```
+
+```text
+! This algorithm is broken: MD5 and SHA-1 collide in practice, and DES and RC4 are broken ciphers. Use SHA-256 or stronger for integrity, AES-GCM for encryption, and Argon2 or scrypt for passwords.
+Found 1 warning.
+```
+
+## `noPermissiveCors`
+
+```sh
+printf '%s\n' 'app.use(cors({ origin: "*" }));' > permissive-cors.js
+npx biome lint permissive-cors.js
+```
+
+```text
+! A wildcard origin lets any site read what this server sends, and next to credentials it hands every session to whichever page asks. Echo one origin from an allowlist instead: cors({ origin: allowlist }).
+Found 1 warning.
+```
+
+## `noOpenRedirect`
+
+```sh
+printf '%s\n' 'res.redirect(next);' > open-redirect.js
+npx biome lint open-redirect.js
+```
+
+```text
+! A redirect target taken from the request lets an attacker use this domain as a springboard to another site. Accept only a relative path, or resolve the target against an allowlist of hosts and reject anything else.
+Found 1 warning.
+```
+
+## `noBufferAllocUnsafe`
+
+```sh
+printf '%s\n' 'Buffer.allocUnsafe(16);' > buffer-alloc.js
+npx biome lint buffer-alloc.js
+```
+
+```text
+! Buffer.allocUnsafe returns memory that was not zeroed, so a read before a full write exposes whatever the previous allocation left there. Use Buffer.alloc, or allocUnsafe only when the whole buffer is written before any read.
+Found 1 warning.
+```
+
+## `noVmRunInThisContext`
+
+```sh
+printf '%s\n' 'vm.runInThisContext(code);' > vm-context.js
+npx biome lint vm-context.js
+```
+
+```text
+! Running a string as code through the vm module gives no isolation worth relying on: the code runs in this process with its globals and its memory. Do not run strings as code; if a sandbox is genuinely required, use an isolated process with no host bindings and a timeout.
+Found 1 warning.
+```
+
+## `noDynamicScriptTag`
+
+```sh
+printf '%s\n' 'script.src = payload;' > dynamic-script.js
+npx biome lint dynamic-script.js
+```
+
+```text
+! A script element whose source is not a literal loads and runs code from wherever the URL points, outside the bundles the page CSP covers. Load code from a fixed allowlist of URLs or ship it in your bundle, and keep a nonce-based CSP for what remains.
+Found 1 warning.
+```
+
+## `noDocumentDomain`
+
+```sh
+printf '%s\n' 'document.domain = payload;' > document-domain.js
+npx biome lint document-domain.js
+```
+
+```text
+! document.domain relaxes the same-origin policy for the whole page and is deprecated in browsers: once it is set, a script from another origin on the same site can reach this page's DOM. Use postMessage with an explicit target origin, or serve both pages from one origin.
+Found 1 warning.
+```
+
+## `noDynamicRegexp`
+
+```sh
+printf '%s\n' 'new RegExp(pattern);' > dynamic-regexp.js
+npx biome lint dynamic-regexp.js
+```
+
+```text
+! A pattern built at runtime can carry alternation, anchors and nesting chosen by whoever supplies the input, which widens what the check accepts and opens a regular expression denial of service. Escape the input before it reaches the pattern, or use includes when a real pattern is not needed.
+Found 1 warning.
+```
+
+## `noNonLiteralFsPath`
+
+```sh
+printf '%s\n' 'fs.readFile(payload, cb);' > fs-path.js
+npx biome lint fs-path.js
+```
+
+```text
+! A path argument assembled at runtime lets whoever supplies the value choose the file this call reaches. Resolve the path against a fixed base directory, assert it still starts with that base, and keep the path literal wherever the file is fixed.
+Found 1 warning.
+```
+
+## `noHtmlMethodCall`
+
+```sh
+printf '%s\n' '$(el).html(payload);' > html-method-call.js
+npx biome lint html-method-call.js
+```
+
+```text
+! jQuery parses the argument of .html(), .append() and .prepend() as markup, so a string assembled at runtime can carry script chosen by whoever supplies the value. Use .text() for text, or build a node with the DOM API and insert that.
+Found 1 warning.
+```
+
+## `noInsecureUrlLiteral`
+
+```sh
+printf '%s\n' 'fetch("http://internal.corp/token");' > insecure-url.js
+npx biome lint insecure-url.js
+```
+
+```text
+i A plaintext or ftp URL literal sends credentials and payloads in the clear. Use https://, and keep the loopback exception for local development instead of disabling the rule.
+Found 1 info.
+```
+
+## All nineteen, and the CI gate
+
+The nineteen files from above are in the same directory, so one command reports all of them:
 
 ```sh
 npx biome lint --error-on-warnings .
 ```
 
 ```text
-Found 6 warnings.
+Found 18 warnings.
+Found 1 info.
 ```
 
-That run exits 1: `--error-on-warnings` is what turns a `warn` into a failing check, and it is the
-flag to put in CI whichever command the project runs. A plain `biome ci` exits 0 while it only
-warns, so a project that gates on `biome ci` needs the flag as well.
+That run exits 1 because of the warnings at least: `--error-on-warnings` is what turns a `warn`
+into a failing check, and it is the flag to put in CI whichever command the project runs. A plain
+`biome ci` exits 0 while it only warns, so a project that gates on `biome ci` needs the flag as
+well. `noInsecureUrlLiteral` reports at `info`, which never changes the exit code with or without
+the flag, so a run that finds only that rule exits 0.
 
 ## When a rule does not fire
 
