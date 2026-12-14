@@ -14,3 +14,7 @@ res.setHeader("Access-Control-Allow-Origin", origin);
 res.setHeader("Access-Control-Allow-Credentials", "true");
 res.setHeader("X-Frame-Options", "*");
 res.setHeader("Access-Control-Allow-Origin", "*" === allowed ? "*" : allowed);
+cors({ origin: () => true });
+res.setHeader("Access-Control-Allow-Origin", base.concat("*"));
+app.server.res.setHeader("Access-Control-Allow-Origin", "*");
+require("cors")({ origin: "*" });

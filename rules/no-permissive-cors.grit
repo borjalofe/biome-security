@@ -4,7 +4,8 @@
 // to whichever page asks. Biome 2.6.10 has no rule that reads CORS configuration; nothing else in
 // this package looks at origins or at `Access-Control-*` headers.
 //
-// Every decision and every silence below is pinned by a fixture line:
+// Every decision below, and every silence that is a single-line shape, is pinned by a fixture line.
+// The file-level scope exclusions are named as such and cannot be pinned that way.
 //
 // - The `cors()` branch matches the callee by an anchored regex on its source text and looks for an
 //   object literal among the arguments. Only an inline literal is visible: a config passed by

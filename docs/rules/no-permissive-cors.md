@@ -19,6 +19,7 @@ Each row has a fixture line, so the harness asserts it.
 | positive | `other.setHeader("Access-Control-Allow-Origin", "*")`                           | reported: one receiver segment, like every rule here          |
 | positive | `res.setHeader('Access-Control-Allow-Origin', '*')`                             | reported: either quote style                                  |
 | positive | `app.use(cors({ "origin": "*" }))`                                              | reported: a quoted key                                        |
+| positive | `app.use(cors({ origin: '*' }))`                                                | reported: either quote style                                  |
 | negative | `app.use(cors({ origin: "https://app.example.com" }))`                          | not reported: a concrete origin is the point of the allowlist |
 | negative | `app.use(cors(config))`                                                         | not reported: the config is not an inline object literal      |
 | negative | `cors({ methods: ["GET"] })`                                                    | not reported: no `origin` key                                 |
@@ -29,16 +30,20 @@ Each row has a fixture line, so the harness asserts it.
 | negative | `res.setHeader("Access-Control-Allow-Credentials", "true")`                     | not reported: the credentials header is not the origin header |
 | negative | `res.setHeader("X-Frame-Options", "*")`                                         | not reported: another header                                  |
 | negative | `res.setHeader("Access-Control-Allow-Origin", "*" === allowed ? "*" : allowed)` | not reported: the value must be the literal                   |
+| negative | `cors({ origin: () => true })`                                                  | not reported: a function origin is not the wildcard           |
+| negative | `res.setHeader("Access-Control-Allow-Origin", base.concat("*"))`                | not reported: the value must be the literal                   |
+| negative | `app.server.res.setHeader("Access-Control-Allow-Origin", "*")`                  | not reported: one receiver segment only                       |
+| negative | `require("cors")({ origin: "*" })`                                              | not reported: the callee is not a bare name or `x.cors`       |
 
 ## What it does not catch
 
-Every silence below has a line in the safe fixture, so a change in the rule shows up as a failing assert rather than a stale sentence.
+Every silence below that is a single-line shape has a line in the safe fixture, so a change in the rule shows up as a failing assert rather than a stale sentence. The scope exclusion stated last is the one exception, and it says so.
 
 - A config object built elsewhere and passed by variable, which is the common shape in a real application. GritQL has no dataflow.
 - An allowlist array (`origin: ["*"]`) or a function origin. Only the string and boolean wildcard report.
 - A wildcard spelled as a template literal (`` `*` ``), because the rule reads string literals.
 - An `Access-Control-Allow-Origin` value that is an expression rather than a literal, including one built by concatenation.
-- A header assembled across functions, or framework-level CORS configuration held in a separate file. Both are out of scope in the issue that specified this rule.
+- A header assembled across functions, or framework-level CORS configuration held in a separate file. Both are out of scope in the issue that specified this rule, and neither is a shape a one-line pattern can see, so no fixture line asserts them.
 - A callee reached through more than one receiver segment or through a call, as in `app.cors.use(...)` or `require("cors")({ origin: "*" })`. The callee regex is anchored and admits a bare name or a single `identifier.` receiver.
 
 The issue named the pair of a wildcard origin next to `Access-Control-Allow-Credentials: "true"`. This rule reports the wildcard alone, which is a superset of that pair and the durable half of it: browsers reject the pair, so a wildcard that survives review reaches the browser without credentials and still exposes the response.
