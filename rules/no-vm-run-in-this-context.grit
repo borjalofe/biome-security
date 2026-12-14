@@ -1,0 +1,27 @@
+// noVmRunInThisContext: a string compiled as code through the vm module.
+//
+// The vm module compiles and runs a string in this process: `runInThisContext` shares the global
+// object, `runInNewContext` builds a context that is not a security boundary, and `new vm.Script`
+// only defers the same problem. Biome 2.6.10 has no `vm` rule and `security/noGlobalEval` does not
+// treat `vm` as eval.
+//
+// A regex pattern in GritQL is a full match on the node text, so both branches describe the whole
+// call from end to end, and every decision below is pinned by a fixture line.
+//
+// - The call branch matches the literal `vm` receiver with the three methods. The first argument
+//   counts as non-literal when it starts with an identifier, a bracket, a brace or a paren, when it
+//   is a template holding a substitution, or when it is a string literal concatenated with
+//   something. A quoted literal, a template with no substitution and no argument at all stay
+//   silent, which is why a trailing comment after a literal call changes nothing.
+// - The `new` branch matches `new vm.Script(...)` with the same rule for the source. `vm.Script`
+//   without `new`, a one-segment callee and a two-segment receiver stay silent.
+or {
+  JsCallExpression() as $call where {
+    $call <: r"(?s)^vm\.(?:runInThisContext|runInNewContext|runInContext)\(\s*(?:[A-Za-z_$\[{(].*|[\"'][^\"']*[\"']\s*\+.*|`[^`]*\$\{[^`]*`.*)\).*$",
+    register_diagnostic(span=$call, message="Running a string as code through the vm module gives no isolation worth relying on: the code runs in this process with its globals and its memory. Do not run strings as code; if a sandbox is genuinely required, use an isolated process with no host bindings and a timeout.", severity="warn")
+  },
+  JsNewExpression() as $node where {
+    $node <: r"(?s)^new\s+vm\.Script\(\s*(?:[A-Za-z_$\[{(].*|[\"'][^\"']*[\"']\s*\+.*|`[^`]*\$\{[^`]*`.*)\).*$",
+    register_diagnostic(span=$node, message="Running a string as code through the vm module gives no isolation worth relying on: the code runs in this process with its globals and its memory. Do not run strings as code; if a sandbox is genuinely required, use an isolated process with no host bindings and a timeout.", severity="warn")
+  }
+}
