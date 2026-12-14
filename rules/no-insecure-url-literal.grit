@@ -1,0 +1,17 @@
+// noInsecureUrlLiteral: a plaintext http:// or ftp:// URL to a real host sends credentials and
+// payloads in the clear. The rule reads string literal text only, since GritQL on Biome 2.6.10 has
+// no type information and no way to resolve a URL assembled at runtime.
+//
+// Both regexes are full matches on the literal text, quotes included: a partial pattern compiles
+// and silently matches nothing. The second one negates the loopback exception, so a literal whose
+// host is one of the three documented names stays silent. There is no look-around in this engine,
+// which is why the exception is an enumerated host list instead of a negative lookahead.
+//
+// Severity is info: the rule informs and never blocks a build, not even under --error-on-warnings.
+language js
+
+JsStringLiteralExpression() as $lit where {
+  $lit <: r"(?s)^[\"'](?:http|ftp)://[^\"']*[\"']$",
+  $lit <: not r"(?s)^[\"'](?:http|ftp)://(?:[^/\"']*@)?(?:localhost|127\.0\.0\.1|\[::1\])(?:[:/\"']).*$",
+  register_diagnostic(span=$lit, message="A plaintext or ftp URL literal sends credentials and payloads in the clear. Use https://, and keep the loopback exception for local development instead of disabling the rule.", severity="info")
+}
