@@ -6,3 +6,5 @@ const d = document.domain;
 document.domain += ".shared";
 obj.document.domain = 1;
 foo(document.domain);
+x = `document.domain`;
+const t = `${document.domain}`;
