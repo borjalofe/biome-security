@@ -1,0 +1,20 @@
+// noHtmlMethodCall: jQuery's .html(), .append() and .prepend() parse their argument as markup,
+// with the same consequence as an innerHTML write. The rule reads the call text only, since
+// GritQL on Biome 2.6.10 has no type information and no way to know what the receiver holds.
+//
+// The regex is a full match on the call text, not a search: an unanchored pattern compiles and
+// silently matches nothing. The receiver is either a `$()` call or a name that starts with `$`,
+// followed by any number of intermediate jQuery calls, which is what reaches a chained sink.
+//
+// The not guard is the same cost noDynamicRegexp pays: a call whose text holds `).` after the
+// method argument is excluded, so `$(el).html(payload).text()` reports on the inner call only.
+// That also silences a chain inside the argument, `$(el).html(get(x).trim())`.
+language js
+
+or {
+  JsCallExpression() as $c where {
+    $c <: r"(?s)^(?:\$\([^()]*\)|\$\w+)(?:\.[\w$]+\([^()]*\))*\.(?:html|append|prepend)\(\s*(?:[A-Za-z_$\[{(].*|`[^`]*\$\{[^`]*`.*|[\"'][^\"']*[\"']\s*\+.*)\).*$",
+    $c <: not r"(?s)^.*\.(?:html|append|prepend)\(.*\)\..*$",
+    register_diagnostic(span=$c, message="jQuery parses the argument of .html(), .append() and .prepend() as markup, so a string assembled at runtime can carry script chosen by whoever supplies the value. Use .text() for text, or build a node with the DOM API and insert that.", severity="warn")
+  }
+}

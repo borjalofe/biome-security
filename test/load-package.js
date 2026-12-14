@@ -42,6 +42,7 @@ const samples = {
   noDocumentDomain: 'document.domain = "example.com";\n',
   noDynamicRegexp: "new RegExp(payload);\n",
   noNonLiteralFsPath: "fs.readFile(payload, cb);\n",
+  noHtmlMethodCall: "$(el).html(payload);\n",
 };
 
 // `undefined` means pass; a string is the failure detail.

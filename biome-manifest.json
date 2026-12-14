@@ -53,6 +53,9 @@
       },
       {
         "noNonLiteralFsPath": "./rules/no-non-literal-fs-path.grit"
+      },
+      {
+        "noHtmlMethodCall": "./rules/no-html-method-call.grit"
       }
     ],
     "presets": {
@@ -73,7 +76,8 @@
         "noDynamicScriptTag",
         "noDocumentDomain",
         "noDynamicRegexp",
-        "noNonLiteralFsPath"
+        "noNonLiteralFsPath",
+        "noHtmlMethodCall"
       ]
     }
   }
