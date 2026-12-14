@@ -31,6 +31,10 @@ const samples = {
   noChildProcessNonliteral: "exec(payload);\n",
   noCryptoPrng: "crypto.pseudoRandomBytes(16);\n",
   noObjectInjection: "box[userKey] = value;\n",
+  noPostmessageWildcard: 'window.postMessage(payload, "*");\n',
+  noUnsafeTlsOption: "https.request(url, { rejectUnauthorized: false });\n",
+  noWeakCrypto: 'crypto.createHash("md5");\n',
+  noPermissiveCors: 'cors({ origin: "*" });\n',
 };
 
 // `undefined` means pass; a string is the failure detail.

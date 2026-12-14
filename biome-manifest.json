@@ -29,6 +29,9 @@
       },
       {
         "noWeakCrypto": "./rules/no-weak-crypto.grit"
+      },
+      {
+        "noPermissiveCors": "./rules/no-permissive-cors.grit"
       }
     ],
     "presets": {
@@ -41,7 +44,8 @@
         "noObjectInjection",
         "noPostmessageWildcard",
         "noUnsafeTlsOption",
-        "noWeakCrypto"
+        "noWeakCrypto",
+        "noPermissiveCors"
       ]
     }
   }
