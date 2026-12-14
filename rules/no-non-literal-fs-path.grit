@@ -1,0 +1,36 @@
+// noNonLiteralFsPath: an fs call whose path argument is not a literal.
+//
+// A path assembled from input is path traversal: whoever supplies the value picks the file the
+// process reads, writes or deletes. Biome 2.6.10 has no rule on the fs surface.
+//
+// A regex pattern in GritQL is a full match on the node text, so every branch below describes the
+// whole call from end to end, and a `not` guard has to match the whole text too or it is a no-op.
+//
+// - The `fs` branch matches the seven listed methods on a literal `fs` receiver. The path counts
+//   as non-literal when it starts with an identifier, a bracket, a brace or a paren, when it is a
+//   template holding a substitution, or when it is a string literal concatenated with something.
+// - The bare branch covers `const { readFile } = require("fs")` and the import form: a call to a
+//   listed method reports when the module text mentions the fs module. A renamed destructuring
+//   keeps the bare name unknown, so it stays silent.
+// - Both branches skip a call whose text holds a chain in the result, so `fs.readFile(p).then()`
+//   reports once.
+// - Both branches skip a first argument that is a `path` helper call: `path.join(__dirname, "a")`
+//   is the resolved shape the fix asks for. That guard trusts the receiver name, so a `path`
+//   helper fed with input stays silent as well; the rule page says so.
+or {
+  JsCallExpression() as $call where {
+    $call <: r"(?s)^fs\.(?:readFile|readFileSync|createReadStream|writeFile|unlink|rm|readdir)\(\s*(?:[A-Za-z_$\[{(].*|`[^`]*\$\{[^`]*`.*|[\"'][^\"']*[\"']\s*\+.*)\).*$",
+    $call <: not r"(?s)^.*\)\..*$",
+    $call <: not r"(?s)^fs\.[\w$]+\(\s*path\.[\w$]+\(.*$",
+    register_diagnostic(span=$call, message="A path argument assembled at runtime lets whoever supplies the value choose the file this call reaches. Resolve the path against a fixed base directory, assert it still starts with that base, and keep the path literal wherever the file is fixed.", severity="warn")
+  },
+  JsCallExpression() as $bare where {
+    $bare <: r"(?s)^(?:readFile|readFileSync|createReadStream|writeFile|unlink|rm|readdir)\(\s*(?:[A-Za-z_$\[{(].*|`[^`]*\$\{[^`]*`.*|[\"'][^\"']*[\"']\s*\+.*)\).*$",
+    $bare <: not r"(?s)^.*\)\..*$",
+    $bare <: not r"(?s)^(?:readFile|readFileSync|createReadStream|writeFile|unlink|rm|readdir)\(\s*path\.[\w$]+\(.*$",
+    $bare <: within JsModule() as $module where {
+      $module <: r"(?s)^.*(?:require\(\s*[\"'](?:node:)?fs[\"']\s*\)|from\s+[\"'](?:node:)?fs[\"']).*$"
+    },
+    register_diagnostic(span=$bare, message="A path argument assembled at runtime lets whoever supplies the value choose the file this call reaches. Resolve the path against a fixed base directory, assert it still starts with that base, and keep the path literal wherever the file is fixed.", severity="warn")
+  }
+}
