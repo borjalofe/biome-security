@@ -50,6 +50,9 @@
       },
       {
         "noDynamicRegexp": "./rules/no-dynamic-regexp.grit"
+      },
+      {
+        "noNonLiteralFsPath": "./rules/no-non-literal-fs-path.grit"
       }
     ],
     "presets": {
@@ -69,7 +72,8 @@
         "noVmRunInThisContext",
         "noDynamicScriptTag",
         "noDocumentDomain",
-        "noDynamicRegexp"
+        "noDynamicRegexp",
+        "noNonLiteralFsPath"
       ]
     }
   }
