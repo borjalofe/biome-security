@@ -43,6 +43,7 @@ const samples = {
   noDynamicRegexp: "new RegExp(payload);\n",
   noNonLiteralFsPath: "fs.readFile(payload, cb);\n",
   noHtmlMethodCall: "$(el).html(payload);\n",
+  noInsecureUrlLiteral: 'const url = "http://api.example.com/v1";\n',
 };
 
 // `undefined` means pass; a string is the failure detail.
@@ -131,16 +132,21 @@ function reportedLines(stdout) {
   return (report.diagnostics ?? []).map((diagnostic) => diagnostic.location?.start?.line);
 }
 
+// Severity `info` never changes the exit code, not even under --error-on-warnings, so a rule that
+// ships as info expects a zero exit while still reporting one diagnostic on line 1.
+const infoRules = new Set(["noInsecureUrlLiteral"]);
+
 async function loadChecks(installedDir, missingDir) {
   for (const [rule, sample] of Object.entries(samples)) {
     const entry = `${packageName}/${rule}`;
+    const expectedExit = infoRules.has(rule) ? 0 : 1;
     await writeFile(join(installedDir, "sink.js"), sample);
     await writeFile(join(installedDir, "biome.json"), config(entry));
     const result = await lint(installedDir);
 
     let failure;
-    if (result.exitCode !== 1) {
-      failure = `expected exit 1, got ${result.exitCode}\n  ${result.stderr.trim()}`;
+    if (result.exitCode !== expectedExit) {
+      failure = `expected exit ${expectedExit}, got ${result.exitCode}\n  ${result.stderr.trim()}`;
     } else {
       try {
         const lines = reportedLines(result.stdout);
@@ -156,14 +162,15 @@ async function loadChecks(installedDir, missingDir) {
   }
 
   const preset = `${packageName}/presets/recommended`;
-  for (const sample of Object.values(samples)) {
+  for (const [rule, sample] of Object.entries(samples)) {
+    const expectedExit = infoRules.has(rule) ? 0 : 1;
     await writeFile(join(installedDir, "sink.js"), sample);
     await writeFile(join(installedDir, "biome.json"), config(preset));
     const result = await lint(installedDir);
 
     let failure;
-    if (result.exitCode !== 1) {
-      failure = `expected exit 1, got ${result.exitCode}\n  ${result.stderr.trim()}`;
+    if (result.exitCode !== expectedExit) {
+      failure = `expected exit ${expectedExit}, got ${result.exitCode}\n  ${result.stderr.trim()}`;
     } else {
       try {
         const lines = reportedLines(result.stdout);

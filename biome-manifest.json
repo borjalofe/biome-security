@@ -56,6 +56,9 @@
       },
       {
         "noHtmlMethodCall": "./rules/no-html-method-call.grit"
+      },
+      {
+        "noInsecureUrlLiteral": "./rules/no-insecure-url-literal.grit"
       }
     ],
     "presets": {
@@ -77,7 +80,8 @@
         "noDocumentDomain",
         "noDynamicRegexp",
         "noNonLiteralFsPath",
-        "noHtmlMethodCall"
+        "noHtmlMethodCall",
+        "noInsecureUrlLiteral"
       ]
     }
   }
