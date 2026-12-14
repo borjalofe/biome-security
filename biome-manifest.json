@@ -32,6 +32,9 @@
       },
       {
         "noPermissiveCors": "./rules/no-permissive-cors.grit"
+      },
+      {
+        "noOpenRedirect": "./rules/no-open-redirect.grit"
       }
     ],
     "presets": {
@@ -45,7 +48,8 @@
         "noPostmessageWildcard",
         "noUnsafeTlsOption",
         "noWeakCrypto",
-        "noPermissiveCors"
+        "noPermissiveCors",
+        "noOpenRedirect"
       ]
     }
   }
