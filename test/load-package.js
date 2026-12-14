@@ -37,6 +37,7 @@ const samples = {
   noPermissiveCors: 'cors({ origin: "*" });\n',
   noOpenRedirect: "res.redirect(req.query.next);\n",
   noBufferAllocUnsafe: "Buffer.allocUnsafe(1024);\n",
+  noVmRunInThisContext: "vm.runInThisContext(payload);\n",
 };
 
 // `undefined` means pass; a string is the failure detail.
