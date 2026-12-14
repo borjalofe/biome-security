@@ -7,3 +7,7 @@ mydocument.domain = 1;
 x = "document.domain";
 self.document.domain;
 other.domain = "example.com";
+window.document.domain;
+const { domain } = document;
+const dd = document["domain"];
+x = prefix + "document.domain";
