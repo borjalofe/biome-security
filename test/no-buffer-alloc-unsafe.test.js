@@ -11,6 +11,13 @@ export const jobs = [
     expectExit: 1,
   },
   {
+    name: "noBufferAllocUnsafe argument-list boundaries",
+    ruleFile: "rules/no-buffer-alloc-unsafe.grit",
+    fixture: "fixtures/no-buffer-alloc-unsafe.boundary.js",
+    expectedLines: [3, 4],
+    expectExit: 1,
+  },
+  {
     name: "noBufferAllocUnsafe safe fixture",
     ruleFile: "rules/no-buffer-alloc-unsafe.grit",
     fixture: "fixtures/no-buffer-alloc-unsafe.safe.js",
