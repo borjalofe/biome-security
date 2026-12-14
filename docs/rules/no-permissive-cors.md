@@ -20,6 +20,7 @@ Each row has a fixture line, so the harness asserts it.
 | positive | `res.setHeader('Access-Control-Allow-Origin', '*')`                             | reported: either quote style                                  |
 | positive | `app.use(cors({ "origin": "*" }))`                                              | reported: a quoted key                                        |
 | positive | `app.use(cors({ origin: '*' }))`                                                | reported: either quote style                                  |
+| positive | `foo.cors({ origin: "*" })`                                                     | reported: one `identifier.` receiver                          |
 | negative | `app.use(cors({ origin: "https://app.example.com" }))`                          | not reported: a concrete origin is the point of the allowlist |
 | negative | `app.use(cors(config))`                                                         | not reported: the config is not an inline object literal      |
 | negative | `cors({ methods: ["GET"] })`                                                    | not reported: no `origin` key                                 |

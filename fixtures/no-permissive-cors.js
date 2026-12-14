@@ -11,3 +11,4 @@ other.setHeader("Access-Control-Allow-Origin", "*");
 res.setHeader('Access-Control-Allow-Origin', '*');
 app.use(cors({ "origin": "*" }));
 app.use(cors({ origin: '*' }));
+foo.cors({ origin: "*" });

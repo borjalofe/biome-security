@@ -7,7 +7,7 @@ export const jobs = [
     name: "noPermissiveCors positive fixture",
     ruleFile: "rules/no-permissive-cors.grit",
     fixture: "fixtures/no-permissive-cors.js",
-    expectedLines: [6, 7, 8, 9, 10, 11, 12, 13],
+    expectedLines: [6, 7, 8, 9, 10, 11, 12, 13, 14],
     expectExit: 1,
   },
   {
