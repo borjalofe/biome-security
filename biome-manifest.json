@@ -47,6 +47,9 @@
       },
       {
         "noDocumentDomain": "./rules/no-document-domain.grit"
+      },
+      {
+        "noDynamicRegexp": "./rules/no-dynamic-regexp.grit"
       }
     ],
     "presets": {
@@ -65,7 +68,8 @@
         "noBufferAllocUnsafe",
         "noVmRunInThisContext",
         "noDynamicScriptTag",
-        "noDocumentDomain"
+        "noDocumentDomain",
+        "noDynamicRegexp"
       ]
     }
   }

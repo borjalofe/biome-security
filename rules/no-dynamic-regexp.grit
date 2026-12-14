@@ -1,0 +1,27 @@
+// noDynamicRegexp: new RegExp(...) and RegExp(...) with a non-literal first argument.
+//
+// A pattern assembled from input lets an attacker choose alternation, anchors and nesting, which
+// is the first half of a ReDoS attack and can also change what the check accepts. Biome 2.6.10 has
+// no rule that touches RegExp construction and cannot parse a pattern's complexity at all.
+//
+// A regex pattern in GritQL is a full match on the node text, so both branches describe the whole
+// construction from end to end. A first argument counts as non-literal when it starts with an
+// identifier, a bracket, a brace or a paren, when it is a template holding a substitution, or when
+// it is a string literal concatenated with something. A quoted literal, a template with no
+// substitution and no argument at all stay silent.
+//
+// The call branch also skips a call whose text holds a chain in the result: `RegExp(p).test(x)`
+// and `new RegExp(p).test(x)` would otherwise report on the inner construction and on the outer
+// call, two diagnostics for one line. The `new` branch does not need it, because the new-expression
+// node ends at its own closing paren.
+or {
+  JsCallExpression() as $call where {
+    $call <: r"(?s)^RegExp\(\s*(?:[A-Za-z_$\[{(].*|`[^`]*\$\{[^`]*`.*|[\"'][^\"']*[\"']\s*\+.*)\).*$",
+    $call <: not r"(?s)^.*\)\..*$",
+    register_diagnostic(span=$call, message="A pattern built at runtime can carry alternation, anchors and nesting chosen by whoever supplies the input, which widens what the check accepts and opens a regular expression denial of service. Escape the input before it reaches the pattern, or use includes when a real pattern is not needed.", severity="warn")
+  },
+  JsNewExpression() as $node where {
+    $node <: r"(?s)^new\s+RegExp\(\s*(?:[A-Za-z_$\[{(].*|`[^`]*\$\{[^`]*`.*|[\"'][^\"']*[\"']\s*\+.*)\).*$",
+    register_diagnostic(span=$node, message="A pattern built at runtime can carry alternation, anchors and nesting chosen by whoever supplies the input, which widens what the check accepts and opens a regular expression denial of service. Escape the input before it reaches the pattern, or use includes when a real pattern is not needed.", severity="warn")
+  }
+}
