@@ -1,0 +1,42 @@
+// noPermissiveCors: a wildcard CORS origin, handed to a CORS layer or written to a response header.
+//
+// A wildcard origin lets any site read the response, and next to credentials it hands every session
+// to whichever page asks. Biome 2.6.10 has no rule that reads CORS configuration; nothing else in
+// this package looks at origins or at `Access-Control-*` headers.
+//
+// Every decision and every silence below is pinned by a fixture line:
+//
+// - The `cors()` branch matches the callee by an anchored regex on its source text and looks for an
+//   object literal among the arguments. Only an inline literal is visible: a config passed by
+//   variable, an allowlist array, or an origin spelled as a template literal stays silent. The weak
+//   value set is the string wildcard in either quote style and the boolean `true`, so
+//   `origin: true` reports and `origin: "*"` reports.
+// - The header branch matches the call by an anchored regex on the whole call text, so the argument
+//   order, the two literals and their adjacency are all part of the match. The header name is
+//   matched case-insensitively because HTTP header names are case-insensitive, and the receiver is
+//   one identifier segment like every other rule in this package. A value that is an expression
+//   rather than a literal stays silent.
+//
+// The issue named the pair of a wildcard origin next to `Access-Control-Allow-Credentials: "true"`.
+// The rule reports the wildcard alone, which is the durable half: browsers reject the pair, so a
+// wildcard that survived a review is the one that reaches a browser without credentials and still
+// exposes the response. A public read-only API that means it can suppress the report on that line.
+engine biome(1.0)
+language js
+
+or {
+  JsCallExpression(callee=$callee, arguments=$args) as $call where {
+    $callee <: r"(?s)^(?:[A-Za-z_$][\w$]*\.)?cors$",
+    $args <: contains JsObjectExpression(members=$members) where {
+      $members <: contains JsPropertyObjectMember(name=$name, value=$value) where {
+        $name <: r"(?s)^[\"']?origin[\"']?$",
+        or { $value <: `"*"`, $value <: `'*'`, $value <: `true` },
+        register_diagnostic(span=$call, message="A wildcard origin lets any site read what this server sends, and next to credentials it hands every session to whichever page asks. Echo one origin from an allowlist instead: cors({ origin: allowlist }).", severity="warn")
+      }
+    }
+  },
+  JsCallExpression() as $header where {
+    $header <: r"(?is)^[A-Za-z_$][\w$]*\.setHeader\(\s*[\"']access-control-allow-origin[\"']\s*,\s*[\"']\*[\"']\s*\)$",
+    register_diagnostic(span=$header, message="Writing a wildcard origin header lets any site read this response. Echo the origin only after an allowlist check, and never next to Access-Control-Allow-Credentials.", severity="warn")
+  }
+}
