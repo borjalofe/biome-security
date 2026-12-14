@@ -7,7 +7,7 @@ export const jobs = [
     name: "noDynamicScriptTag positive fixture",
     ruleFile: "rules/no-dynamic-script-tag.grit",
     fixture: "fixtures/no-dynamic-script-tag.js",
-    expectedLines: [4, 5, 6, 7, 8, 9, 10],
+    expectedLines: [5, 6, 7, 8, 9, 10, 11],
     expectExit: 1,
   },
   {

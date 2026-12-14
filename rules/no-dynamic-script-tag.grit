@@ -1,0 +1,36 @@
+// noDynamicScriptTag: a source the rule cannot prove is a literal assigned to a script element.
+//
+// Setting `src` on a script element loads and runs whatever the URL serves, outside the bundles a
+// CSP was written for. Biome 2.6.10 has no rule that inspects `createElement("script")` or a script
+// element's `src`.
+//
+// Biome 2.6.10's GritQL engine has no working descendant search: `contains` compiles and never
+// matches. So the two things the issue asks for are expressed as node-local constraints, and every
+// limit of that is pinned by a fixture line:
+//
+// - Branch one matches the assignment text itself. The receiver is a single identifier whose name
+//   contains `script` in any case, and the value is not a literal.
+// - Branch two reaches the enclosing module through `within` and matches the module text for
+//   `document.createElement("script")`. It reports the assignment when the receiver name does not
+//   contain `script`, so a call is reported once. Because the pairing is by module text and not by
+//   variable identity, any non-literal `src` assignment in a module that creates a script element
+//   reports, whatever the receiver is called; the positive fixture pins that over-match and the
+//   safe fixture pins the same assignment in a module without the element.
+//
+// The value counts as non-literal when it starts with an identifier, a bracket, a brace or a
+// paren, when it is a template holding a substitution, or when it is a string literal concatenated
+// with something. A quoted literal and a template with no substitution stay silent.
+or {
+  JsAssignmentExpression() as $a where {
+    $a <: r"(?is)^[\w$]*script[\w$]*\.src\s*=\s*(?:[A-Za-z_$\[{(].*|[\"'][^\"']*[\"']\s*\+.*|`[^`]*\$\{[^`]*`.*)$",
+    register_diagnostic(span=$a, message="A script element whose source is not a literal loads and runs code from wherever the URL points, outside the bundles the page CSP covers. Load code from a fixed allowlist of URLs or ship it in your bundle, and keep a nonce-based CSP for what remains.", severity="warn")
+  },
+  JsAssignmentExpression() as $a where {
+    $a <: r"(?is)^[A-Za-z_$][\w$]*\.src\s*=\s*(?:[A-Za-z_$\[{(].*|[\"'][^\"']*[\"']\s*\+.*|`[^`]*\$\{[^`]*`.*)$",
+    $a <: not r"(?is)^[\w$]*script[\w$]*\.src\s*=.*$",
+    $a <: within JsModule() as $m where {
+      $m <: r"(?s)^.*createElement\(\s*[\"']script[\"']\s*\).*$"
+    },
+    register_diagnostic(span=$a, message="A script element whose source is not a literal loads and runs code from wherever the URL points, outside the bundles the page CSP covers. Load code from a fixed allowlist of URLs or ship it in your bundle, and keep a nonce-based CSP for what remains.", severity="warn")
+  }
+}
