@@ -1,0 +1,21 @@
+// noDocumentDomain: any read or write of document.domain.
+//
+// document.domain relaxes the same-origin policy for the whole page and is deprecated in browsers.
+// Biome 2.6.10 has no rule for it: suspicious/noDocumentCookie covers document.cookie only.
+//
+// The rule is one `or` over two node types, because a line has to report once. An assignment that
+// names document.domain reports on the assignment node, which is why `document.domain =
+// document.domain` is a single diagnostic instead of two. A member expression reports on itself
+// only when it is not inside an assignment. Both branches test the text, because the node text is
+// the only thing this engine exposes reliably: `contains` compiles and never matches.
+or {
+  JsAssignmentExpression() as $a where {
+    $a <: r"(?s)^(?:.*[^\w$\"'])?document\.domain(?:[^\w$].*)?$",
+    register_diagnostic(span=$a, message="document.domain relaxes the same-origin policy for the whole page and is deprecated in browsers: once it is set, a script from another origin on the same site can reach this page's DOM. Use postMessage with an explicit target origin, or serve both pages from one origin.", severity="warn")
+  },
+  JsStaticMemberExpression() as $m where {
+    $m <: r"^document\.domain$",
+    $m <: not within JsAssignmentExpression(),
+    register_diagnostic(span=$m, message="document.domain relaxes the same-origin policy for the whole page and is deprecated in browsers: reading it is the first half of the same relaxation and keeps code depending on it. Use postMessage with an explicit target origin, or serve both pages from one origin.", severity="warn")
+  }
+}
