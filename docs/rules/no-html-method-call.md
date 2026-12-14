@@ -45,7 +45,7 @@ Two guards shape the reports:
 
 ## What it does not catch
 
-Each silence a fixture can pin has a line in the safe or boundary fixture, so a change in the rule shows up as a failing assert rather than a stale sentence. The rest are named because no fixture can express them.
+Each silence a fixture can pin has a line in the safe, boundary or claims fixture, so a change in the rule shows up as a failing assert rather than a stale sentence. The rest are named because no fixture can express them: a line with two separate sinks reports twice, and the harness asserts one diagnostic per line.
 
 - A chain held in a variable that no longer mentions `$`: `const el = $(sel); el.html(payload)` stays silent. This is the classic false negative of the `$` prefix heuristic.
 - The `jQuery` global and any name that does not start with `$`, pinned in the safe fixture.
