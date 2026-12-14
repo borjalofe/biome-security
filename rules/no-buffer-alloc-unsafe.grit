@@ -1,0 +1,28 @@
+// noBufferAllocUnsafe: a buffer whose memory is not zeroed.
+//
+// `Buffer.allocUnsafe` and `Buffer.allocUnsafeSlow` skip the zero fill, so any read before a full
+// write returns whatever the previous allocation left in that memory, which can be another
+// request's payload. Biome 2.6.10 covers `new Buffer()` through `nursery/noBufferConstructor` and
+// stays silent on both of these.
+//
+// A regex pattern in GritQL is a full match on the node text, so both branches describe the call
+// from end to end, and every decision below is pinned by a fixture line.
+//
+// - The first branch matches the literal `Buffer` receiver with either method name, any argument
+//   list, and no argument at all.
+// - The second branch matches a bare callee, which is how the rule reaches
+//   `const { allocUnsafe } = Buffer; allocUnsafe(16)`. GritQL has no dataflow, so it cannot know
+//   where that function came from and reports any call with that name: a local helper called
+//   `allocUnsafe` reports too.
+// - A `Buffer` member read without a call, a receiver that is not `Buffer`, and a similar name
+//   such as `allocUnsafeOnce` stay silent.
+or {
+  JsCallExpression() as $call where {
+    $call <: r"(?s)^Buffer\.(?:allocUnsafe|allocUnsafeSlow)\(.*\)$",
+    register_diagnostic(span=$call, message="Buffer.allocUnsafe returns memory that was not zeroed, so a read before a full write exposes whatever the previous allocation left there. Use Buffer.alloc, or allocUnsafe only when the whole buffer is written before any read.", severity="warn")
+  },
+  JsCallExpression() as $call where {
+    $call <: r"(?s)^(?:allocUnsafe|allocUnsafeSlow)\(.*\)$",
+    register_diagnostic(span=$call, message="Buffer.allocUnsafe returns memory that was not zeroed, so a read before a full write exposes whatever the previous allocation left there. Use Buffer.alloc, or allocUnsafe only when the whole buffer is written before any read.", severity="warn")
+  }
+}

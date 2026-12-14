@@ -36,6 +36,7 @@ const samples = {
   noWeakCrypto: 'crypto.createHash("md5");\n',
   noPermissiveCors: 'cors({ origin: "*" });\n',
   noOpenRedirect: "res.redirect(req.query.next);\n",
+  noBufferAllocUnsafe: "Buffer.allocUnsafe(1024);\n",
 };
 
 // `undefined` means pass; a string is the failure detail.
