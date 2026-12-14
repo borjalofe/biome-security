@@ -35,6 +35,7 @@ const samples = {
   noUnsafeTlsOption: "https.request(url, { rejectUnauthorized: false });\n",
   noWeakCrypto: 'crypto.createHash("md5");\n',
   noPermissiveCors: 'cors({ origin: "*" });\n',
+  noOpenRedirect: "res.redirect(req.query.next);\n",
 };
 
 // `undefined` means pass; a string is the failure detail.
