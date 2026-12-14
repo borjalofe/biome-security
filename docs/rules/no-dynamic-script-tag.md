@@ -10,27 +10,32 @@ Severity `warn`, the default for every rule in this package: visible in a normal
 
 Each row has a fixture line, so the harness asserts it.
 
-| Case     | Code                                   | Result                                                                                   |
-| -------- | -------------------------------------- | ---------------------------------------------------------------------------------------- |
-| positive | `s.src = payload`                      | reported: the file creates a script element and the source is a variable                 |
-| positive | `script.src = payload`                 | reported: the receiver name contains `script`                                            |
-| positive | `scriptEl.src = url`                   | reported: the name carries `script` and the source is a variable                         |
-| positive | `img.src = payload`                    | reported: the pairing is by module text, so a receiver that says nothing reports as well |
-| positive | `script.src = "https://cdn/" + name`   | reported: a literal concatenated with something                                          |
-| positive | `script.src = getUrl()`                | reported: a call source                                                                  |
-| positive | ``s.src = `https://cdn/${name}.js` ``  | reported: a template with a substitution                                                 |
-| negative | ``el.src = `https://cdn/${name}.js` `` | not reported: the name says nothing and the file creates no script element               |
-| negative | `s.src = "/static/app.js"`             | not reported: a quoted literal                                                           |
-| negative | `img.src = payload`                    | not reported: no script element in this file, so the same line stays silent here         |
-| negative | `script.src = "/static/app.js"`        | not reported: a script name with a literal source                                        |
-| negative | `scriptEl.src = "/static/app.js"`      | not reported: a literal on a script-named receiver                                       |
-| negative | ``script.src = `https://cdn/app.js` `` | not reported: a template with no substitution                                            |
-| negative | `document.body.src = payload`          | not reported: one receiver segment only                                                  |
-| negative | `t.src = "/static/app.js"`             | not reported: the created element is paired with a literal source                        |
+| Case     | Code                                   | Result                                                                                         |
+| -------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| positive | `s.src = payload`                      | reported: the file creates a script element and the source is a variable                       |
+| positive | `script.src = payload`                 | reported: the receiver name contains `script`                                                  |
+| positive | `scriptEl.src = url`                   | reported: the name carries `script` and the source is a variable                               |
+| positive | `img.src = payload`                    | reported: the pairing is by module text, so a receiver that says nothing reports as well       |
+| positive | `script.src = "https://cdn/" + name`   | reported: a literal concatenated with something                                                |
+| positive | `script.src = getUrl()`                | reported: a call source                                                                        |
+| positive | ``s.src = `https://cdn/${name}.js` ``  | reported: a template with a substitution                                                       |
+| negative | ``el.src = `https://cdn/${name}.js` `` | not reported: the name says nothing and the file creates no script element                     |
+| negative | `s.src = "/static/app.js"`             | not reported: a quoted literal                                                                 |
+| negative | `img.src = payload`                    | not reported: no script element in this file, so the same line stays silent here               |
+| negative | `script.src = "/static/app.js"`        | not reported: a script name with a literal source                                              |
+| negative | `scriptEl.src = "/static/app.js"`      | not reported: a literal on a script-named receiver                                             |
+| negative | ``script.src = `https://cdn/app.js` `` | not reported: a template with no substitution                                                  |
+| negative | `document.body.src = payload`          | not reported: one receiver segment only                                                        |
+| negative | `t.src = "/static/app.js"`             | not reported: the created element is paired with a literal source                              |
+| positive | `unrelated.src = payload`              | reported: pairing is by module text, so a script element created in another function pairs too |
+| negative | `window.frames[0].src = payload`       | not reported: a chain is more than one receiver segment                                        |
+| negative | `script["src"] = payload`              | not reported: a computed member is not the dot property the branch reads                       |
+| negative | `script.src += query`                  | not reported: a compound assignment is not the plain assignment the branches match             |
 
 The value counts as non-literal when it starts with an identifier, a bracket, a brace or a paren, when it is a template holding a substitution, or when it is a string literal concatenated with something. Everything else is literal.
 
-Two branches have to report the same line at most once, so the second branch skips any receiver whose name contains `script`. That is what the `s.src = payload` row and the `script.src = payload` row pin together.
+The two branches are mutually exclusive per node: the second branch skips any receiver whose name contains `script`, which is what the `s.src = payload` row and the `script.src = payload` row pin together. A line that holds two separate assignments still gets one diagnostic each, because each assignment is its own finding; no fixture pins that, since the harness asserts one diagnostic per line.
+The rule reads syntax only, so a `.ts` file reports the same shapes; `fixtures/no-dynamic-script-tag.ts` pins that with a created element and both receivers.
 
 ## What it does not catch
 
