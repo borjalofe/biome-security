@@ -107,8 +107,8 @@ Found 6 warnings.
 ```
 
 That run exits 1: `--error-on-warnings` is what turns a `warn` into a failing check, and it is the
-flag to put in CI when the project runs `biome lint`. `biome ci` already exits 1 when it emits a
-warning, so a project that gates on `biome ci` needs no extra flag.
+flag to put in CI whichever command the project runs. A plain `biome ci` exits 0 while it only
+warns, so a project that gates on `biome ci` needs the flag as well.
 
 ## When a rule does not fire
 

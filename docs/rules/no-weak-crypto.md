@@ -4,7 +4,7 @@ MD5 and SHA-1 are broken for collision resistance, and DES and RC4 are broken as
 
 ## Severity and config key
 
-Severity `warn`, the default for every rule in this package: visible in a normal `biome lint` run and blocking only under `--error-on-warnings` or `biome ci`. The config key is `biome-security/noWeakCrypto`.
+Severity `warn`, the default for every rule in this package: visible in a normal `biome lint` run and blocking only under `--error-on-warnings`, which `biome ci` needs as well: on Biome 2.6.10 a plain `biome ci` exits 0 while it only warns. The config key is `biome-security/noWeakCrypto`.
 
 ## Cases
 

@@ -43,7 +43,7 @@ Every rule ships as `warn`: visible in a normal `biome lint` run and non-blockin
 npx biome lint --error-on-warnings .
 ```
 
-`biome ci` already exits 1 when it emits a warning, so a project that gates on `biome ci` needs no extra flag. The reasoning is in `docs/adr/0001-distribution-and-severity.md`.
+A plain `biome ci` exits 0 when it only emits warnings, so a project that gates on `biome ci` needs `--error-on-warnings` as well; only that flag turns a `warn` into a failing check. The reasoning is in `docs/adr/0001-distribution-and-severity.md`.
 
 ## Rules
 
