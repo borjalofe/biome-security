@@ -24,4 +24,32 @@ export const jobs = [
     expectedLines: [],
     expectExit: 0,
   },
+  {
+    name: "noDynamicScriptTag TypeScript fixture",
+    ruleFile: "rules/no-dynamic-script-tag.grit",
+    fixture: "fixtures/no-dynamic-script-tag.ts",
+    expectedLines: [3, 4],
+    expectExit: 1,
+  },
+  {
+    name: "noDynamicScriptTag chains and computed members",
+    ruleFile: "rules/no-dynamic-script-tag.grit",
+    fixture: "fixtures/no-dynamic-script-tag.chains.safe.js",
+    expectedLines: [],
+    expectExit: 0,
+  },
+  {
+    name: "noDynamicScriptTag compound assignment",
+    ruleFile: "rules/no-dynamic-script-tag.grit",
+    fixture: "fixtures/no-dynamic-script-tag.compound.safe.js",
+    expectedLines: [],
+    expectExit: 0,
+  },
+  {
+    name: "noDynamicScriptTag pairing across functions",
+    ruleFile: "rules/no-dynamic-script-tag.grit",
+    fixture: "fixtures/no-dynamic-script-tag.otherfn.js",
+    expectedLines: [6],
+    expectExit: 1,
+  },
 ];
