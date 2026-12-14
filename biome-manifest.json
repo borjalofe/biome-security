@@ -35,6 +35,9 @@
       },
       {
         "noOpenRedirect": "./rules/no-open-redirect.grit"
+      },
+      {
+        "noBufferAllocUnsafe": "./rules/no-buffer-alloc-unsafe.grit"
       }
     ],
     "presets": {
@@ -49,7 +52,8 @@
         "noUnsafeTlsOption",
         "noWeakCrypto",
         "noPermissiveCors",
-        "noOpenRedirect"
+        "noOpenRedirect",
+        "noBufferAllocUnsafe"
       ]
     }
   }
