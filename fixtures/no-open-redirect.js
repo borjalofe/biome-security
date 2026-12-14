@@ -20,3 +20,4 @@ res.redirect(301, req.query.next);
 res.redirect("/a" + "/b");
 res.redirect(("/a"));
 res.redirect(list[next]);
+res.redirect(["/a"]);

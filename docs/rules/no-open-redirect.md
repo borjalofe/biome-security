@@ -4,7 +4,7 @@ A redirect target taken from the request lets an attacker use the trusted domain
 
 ## Severity and config key
 
-Severity `warn`, the default for every rule in this package: visible in a normal `biome lint` run and blocking only under `--error-on-warnings` or `biome ci`. The config key is `biome-security/noOpenRedirect`.
+Severity `warn`, the default for every rule in this package: visible in a normal `biome lint` run and blocking only under `--error-on-warnings`, which `biome ci` needs as well: on Biome 2.6.10 a plain `biome ci` exits 0 while it only warns. The config key is `biome-security/noOpenRedirect`.
 
 ## Cases
 
@@ -27,6 +27,7 @@ Each row has a fixture line, so the harness asserts it.
 | positive | `res.writeHead(302, { Location: "/a" + next })`      | reported: a literal concatenated with something                |
 | positive | `res.writeHead(302, { Location: getTarget() })`      | reported: a call target                                        |
 | positive | `res.redirect(301, req.query.next)`                  | reported: the Express status form                              |
+| positive | `res.redirect(["/a"])`                               | reported: a bracket-led target                                 |
 | positive | `res.redirect("/a" + "/b")`                          | reported: two literals concatenated, the documented over-match |
 | positive | `res.redirect(("/a"))`                               | reported: a paren-led target                                   |
 | positive | `res.redirect(list[next])`                           | reported: a bracket-led target                                 |
