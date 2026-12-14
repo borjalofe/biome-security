@@ -44,6 +44,9 @@
       },
       {
         "noDynamicScriptTag": "./rules/no-dynamic-script-tag.grit"
+      },
+      {
+        "noDocumentDomain": "./rules/no-document-domain.grit"
       }
     ],
     "presets": {
@@ -61,7 +64,8 @@
         "noOpenRedirect",
         "noBufferAllocUnsafe",
         "noVmRunInThisContext",
-        "noDynamicScriptTag"
+        "noDynamicScriptTag",
+        "noDocumentDomain"
       ]
     }
   }
