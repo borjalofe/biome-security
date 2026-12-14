@@ -7,14 +7,15 @@
 // from end to end, and every decision below is pinned by a fixture line.
 //
 // - The `redirect`/`location` branch is one regex over the whole call text. GritQL cannot name the
-//   first argument, so the shape is described textually: the target counts as non-literal when it
-//   starts with an identifier, a bracket, a brace or a paren, when it is a template holding a
-//   substitution, or when it is a string literal concatenated with something. A quoted literal, a
-//   template with no substitution, no argument at all, a two-segment receiver and a bare callee
-//   stay silent.
+//   first argument, so the shape is described textually: an optional numeric status code is
+//   skipped, and the target then counts as non-literal when it starts with an identifier, a
+//   bracket, a brace or a paren, when it is a template holding a substitution, or when it is a
+//   string literal concatenated with something. A quoted literal, a template with no substitution,
+//   no argument at all, a two-segment receiver and a bare callee stay silent.
 // - The `writeHead` branch reads the object member instead, which is where the header name and the
-//   value live. The name is matched case-insensitively because HTTP header names are, and the value
-//   is excluded when it is a quoted literal or a template with no substitution.
+//   value live. The name is matched case-insensitively because HTTP header names are. A template
+//   value reports only when it holds a substitution, so a template carrying a literal dollar sign
+//   stays silent, and a quoted literal stays silent too.
 //
 // The over-match is deliberate and documented: an object or array target reports even though it is
 // not a URL, and a concatenation of two literals reports because the rule reads the shape, not the
@@ -24,7 +25,7 @@ language js
 
 or {
   JsCallExpression() as $call where {
-    $call <: r"(?s)^[A-Za-z_$][\w$]*\.(?:redirect|location)\(\s*(?:[A-Za-z_$\[{(].*|[\"'][^\"']*[\"']\s*\+.*|`[^`]*\$\{[^`]*`.*)\)$",
+    $call <: r"(?s)^[A-Za-z_$][\w$]*\.(?:redirect|location)\(\s*(?:\d+\s*,\s*)?(?:[A-Za-z_$\[{(].*|[\"'][^\"']*[\"']\s*\+.*|`[^`]*\$\{[^`]*`.*)\)$",
     register_diagnostic(span=$call, message="A redirect target taken from the request lets an attacker use this domain as a springboard to another site. Accept only a relative path, or resolve the target against an allowlist of hosts and reject anything else.", severity="warn")
   },
   JsCallExpression(callee=$callee, arguments=$args) as $call where {
@@ -32,9 +33,10 @@ or {
     $args <: contains JsObjectExpression(members=$members) where {
       $members <: contains JsPropertyObjectMember(name=$name, value=$value) where {
         $name <: r"(?is)^[\"']?location[\"']?$",
-        $value <: not `"$x"`,
-        $value <: not `'$x'`,
-        $value <: not r"(?s)^`[^`$]*`$",
+        or {
+          $value <: r"(?s)^`[^`]*\$\{[^`]*`$",
+          and { $value <: not `"$x"`, $value <: not `'$x'`, $value <: not r"(?s)^`[^`]*`$" }
+        },
         register_diagnostic(span=$value, message="A Location header taken from the request lets an attacker use this domain as a springboard to another site. Accept only a relative path, or resolve the target against an allowlist of hosts and reject anything else.", severity="warn")
       }
     }

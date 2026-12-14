@@ -16,3 +16,7 @@ res.writeHead(301, { "Location": req.query.next });
 res.writeHead(302, { Location: `/a${next}` });
 res.writeHead(302, { Location: "/a" + next });
 res.writeHead(302, { Location: getTarget() });
+res.redirect(301, req.query.next);
+res.redirect("/a" + "/b");
+res.redirect(("/a"));
+res.redirect(list[next]);

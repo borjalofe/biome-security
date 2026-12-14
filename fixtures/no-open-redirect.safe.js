@@ -17,3 +17,6 @@ res.writeHead(302);
 res.writeHead(302, headers);
 res.writeHead(302, { "X-Frame-Options": "*" });
 res.setHeader("Location", next);
+res.redirect(301, "/login");
+res.redirect(301);
+res.writeHead(302, { Location: `/price$` });
