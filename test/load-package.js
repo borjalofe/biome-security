@@ -40,6 +40,7 @@ const samples = {
   noVmRunInThisContext: "vm.runInThisContext(payload);\n",
   noDynamicScriptTag: "script.src = payload;\n",
   noDocumentDomain: 'document.domain = "example.com";\n',
+  noDynamicRegexp: "new RegExp(payload);\n",
 };
 
 // `undefined` means pass; a string is the failure detail.
