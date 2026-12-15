@@ -33,22 +33,24 @@ The rest of the positive fixture pins the four operators and both operand positi
 
 The boundary fixture (`fixtures/no-timing-unsafe-compare.boundary.js`) and the safe fixture (`fixtures/no-timing-unsafe-compare.safe.js`) pin every navigation below:
 
-| Case     | Code                                          | Result                                                                               |
-| -------- | --------------------------------------------- | ------------------------------------------------------------------------------------ |
-| positive | `if (session.hash === expected)`              | reported: the name is a substring of the node text, not an identifier lookup         |
-| positive | `if (token === expected && value === stored)` | reported once: the `&&` node does not match, the `===` child does                    |
-| positive | `if (value === "token")`                      | reported: a string literal whose content spells the word counts                      |
-| positive | `if (token.length === 32)`                    | reported: a member access on a secret-named object                                   |
-| positive | `if (tokens === expected)`                    | reported: the name is a substring, so a plural matches too                           |
-| positive | `if (expected === token)`                     | reported: both positions in the second operator shape                                |
-| negative | `if (a !== b)`                                | not reported: no secret-looking name                                                 |
-| negative | `if (value == null)`                          | not reported: no secret-looking name                                                 |
-| negative | `if (limit < 20)`                             | not reported: `<` is outside the scope                                               |
-| negative | `if (token === "x=1")`                        | not reported: the side class excludes `=`, so a literal holding one breaks the match |
-| negative | `const macAddress = value`                    | not reported: no comparison on the line, whatever the name                           |
-| negative | `return compare(a, b)`                        | not reported: a call, not a comparison                                               |
+| Case     | Code                                          | Result                                                                                                         |
+| -------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| positive | `if (session.hash === expected)`              | reported: the name is a substring of the node text, not an identifier lookup                                   |
+| positive | `if (token === expected && value === stored)` | reported once: the `&&` node does not match, the `===` child does                                              |
+| positive | `if (value === "token")`                      | reported: a string literal whose content spells the word counts                                                |
+| positive | `if (token.length === 32)`                    | reported: a member access on a secret-named object                                                             |
+| positive | `if (tokens === expected)`                    | reported: the name is a substring, so a plural matches too                                                     |
+| positive | `if (expected === token)`                     | reported: both positions in the second operator shape                                                          |
+| negative | `if (a !== b)`                                | not reported: no secret-looking name                                                                           |
+| negative | `if (value == null)`                          | not reported: no secret-looking name                                                                           |
+| negative | `if (limit < 20)`                             | not reported: `<` is outside the scope                                                                         |
+| negative | `if (token === "x=1")`                        | not reported: the side class excludes `=`, so a literal holding one breaks the match                           |
+| positive | `if (token === expected === value)`           | reported once, through the inner `===` node: the outer node holds two operators, so the side class excludes it |
+| negative | `if (x === y === token)`                      | not reported: the inner comparison carries no secret name and the outer node holds two operators               |
+| negative | `const macAddress = value`                    | not reported: no comparison on the line, whatever the name                                                     |
+| negative | `return compare(a, b)`                        | not reported: a call, not a comparison                                                                         |
 
-The TypeScript fixture (`fixtures/no-timing-unsafe-compare.ts`) covers the typed form: `return token === expected;` reports on line 2.
+The chained fixture (`fixtures/no-timing-unsafe-compare.chain.js`) pins both halves of a chained comparison, and the TypeScript fixture (`fixtures/no-timing-unsafe-compare.ts`) covers the typed form: `return token === expected;` reports on line 2.
 
 ## What it does not catch
 
@@ -57,7 +59,6 @@ Every silence below has a line in the safe or boundary fixture, so a change in t
 - A comparison whose operands carry no secret-looking name. This name-based heuristic is the main gap: code that names the secret `a`, `value` or `expected` alone is invisible, and no amount of pattern work over names closes it. This is why the rule ships as `info`.
 - `crypto.timingSafeEqual(a, b)` is a call, so it is never reported. Neither is any other helper, including a wrapper that a codebase already has.
 - `<`, `>`, `<=` and `>=`, which are outside the scope of the issue, and a comparison whose side carries `=` in a literal, as in `token === "x=1"`.
-- A chained comparison such as `token === expected === value`: the sides exclude the operator characters, so the regex cannot match the whole node.
 - The name is a substring test on the whole node text. `tokens` and `macAddress` match, `session.hash` matches, a member like `token.length` matches, and a string literal whose content spells the word matches too. It is a hint, not an identifier lookup: read each report before acting on it.
 - Anything that moves the comparison into another file or behind a helper function. There is no cross-file resolution and no dataflow.
 

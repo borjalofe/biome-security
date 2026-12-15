@@ -31,4 +31,11 @@ export const jobs = [
     expectedLines: [2],
     expectExit: 0,
   },
+  {
+    name: "noTimingUnsafeCompare chained fixture",
+    ruleFile: "rules/no-timing-unsafe-compare.grit",
+    fixture: "fixtures/no-timing-unsafe-compare.chain.js",
+    expectedLines: [3],
+    expectExit: 0,
+  },
 ];
