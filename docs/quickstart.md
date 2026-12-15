@@ -1,6 +1,6 @@
 # Quickstart
 
-One runnable example per rule, measured against the `biome-security` 1.1.0 package. Each section
+One runnable example per rule, measured against the `biome-security` 1.2.0 package. Each section
 creates a file, lints it, and shows the exact diagnostic the reporter prints.
 
 ## Setup
@@ -250,24 +250,85 @@ i A plaintext or ftp URL literal sends credentials and payloads in the clear. Us
 Found 1 info.
 ```
 
-## All nineteen, and the CI gate
+## `noWeakRandomInSecurityContext`
 
-The nineteen files from above are in the same directory, so one command reports all of them:
+```sh
+printf '%s\n' 'user.resetToken = Math.random();' > weak-random.js
+npx biome lint weak-random.js
+```
+
+```text
+i Math.random() is predictable, so a value a security context named with token, secret, password, salt, nonce, csrf, session, key or id is guessable. Use crypto.randomUUID() or crypto.randomBytes, and keep Math.random() for animation, jitter and sampling.
+Found 1 info.
+```
+
+## `noInsecureCookieFlags`
+
+```sh
+printf '%s\n' 'res.cookie("sid", v, { httpOnly: false });' > cookie-flags.js
+npx biome lint cookie-flags.js
+```
+
+```text
+! An insecure cookie flag lets script read this cookie or lets it travel in the clear. Set httpOnly: true, secure: true and an explicit sameSite, and spell SameSite=None only for a cookie meant for a cross-site context.
+Found 1 warning.
+```
+
+## `noTimingUnsafeCompare`
+
+```sh
+printf '%s\n' 'if (token === expected) allow();' > timing-compare.js
+npx biome lint timing-compare.js
+```
+
+```text
+i An equality check stops at the first differing byte, so its running time leaks how much of a secret matched. Compare equal-length buffers with crypto.timingSafeEqual.
+Found 1 info.
+```
+
+## `noInvisibleCharacters`
+
+```sh
+printf 'ad\u200Cmin(1);\n' > invisible-chars.js
+npx biome lint invisible-chars.js
+```
+
+```text
+! An invisible character in an identifier: the name a reader sees is not the name that runs. Delete the character.
+Found 1 warning.
+```
+
+## `noHardcodedIp`
+
+```sh
+printf '%s\n' 'fetch("https://192.168.1.20/health");' > hardcoded-ip.js
+npx biome lint hardcoded-ip.js
+```
+
+```text
+i A literal address pins one environment and bypasses DNS, the certificate name and the egress policy. Move the host into configuration or an environment variable so each deployment resolves its own address.
+Found 1 info.
+```
+
+## All twenty-four, and the CI gate
+
+The twenty-four files from above are in the same directory, so one command reports all of them:
 
 ```sh
 npx biome lint --error-on-warnings .
 ```
 
 ```text
-Found 18 warnings.
-Found 1 info.
+Found 20 warnings.
+Found 4 infos.
 ```
 
 That run exits 1 because of the warnings at least: `--error-on-warnings` is what turns a `warn`
 into a failing check, and it is the flag to put in CI whichever command the project runs. A plain
 `biome ci` exits 0 while it only warns, so a project that gates on `biome ci` needs the flag as
-well. `noInsecureUrlLiteral` reports at `info`, which never changes the exit code with or without
-the flag, so a run that finds only that rule exits 0.
+well. `noInsecureUrlLiteral`, `noWeakRandomInSecurityContext`, `noTimingUnsafeCompare` and
+`noHardcodedIp` report at `info`, which never changes the exit code with or without the flag, so
+a run that finds only those rules exits 0.
 
 ## When a rule does not fire
 
