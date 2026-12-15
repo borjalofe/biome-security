@@ -1,0 +1,24 @@
+// noHardcodedIp: an address written into the source pins one environment and bypasses DNS, the
+// certificate name and the configured egress policy. The rule reads string literal text only,
+// since GritQL on Biome 2.6.10 has no type information and no way to resolve an address assembled
+// at runtime.
+//
+// Both regexes are full matches on the literal text, quotes included: a partial pattern compiles
+// and silently matches nothing. The octets are range checked, so `999.1.1.1` stays silent, and the
+// text after the address may only be a port or a path, so a hostname that starts with an address
+// and an address embedded in prose both stay silent. There is no look-around in this engine, which
+// is why the loopback exception is a second full-match pattern negated with `not` instead of a
+// negative lookahead. `127.0.0.0/8` is the loopback range, so every address that starts with `127.`
+// stays silent.
+//
+// A template literal, an object key and a bare address without a scheme are not this node. The
+// scheme is read case insensitively, since `HTTP://` is the same scheme as `http://`.
+//
+// Severity is info: the rule informs and never blocks a build, not even under --error-on-warnings.
+language js
+
+JsStringLiteralExpression() as $lit where {
+  $lit <: r"(?is)^[\"']https?://(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?::[0-9]{1,5})?(?:[/?#][^\"']*)?[\"']$",
+  $lit <: not r"(?is)^[\"']https?://127\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?::[0-9]{1,5})?(?:[/?#][^\"']*)?[\"']$",
+  register_diagnostic(span=$lit, message="A literal address pins one environment and bypasses DNS, the certificate name and the egress policy. Move the host into configuration or an environment variable so each deployment resolves its own address.", severity="info")
+}

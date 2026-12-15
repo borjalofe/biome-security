@@ -21,7 +21,7 @@ export const jobs = [
     name: "noHardcodedIp boundary fixture",
     ruleFile: "rules/no-hardcoded-ip.grit",
     fixture: "fixtures/no-hardcoded-ip.boundary.js",
-    expectedLines: [7, 8],
+    expectedLines: [8, 9],
     expectExit: 0,
   },
 ];

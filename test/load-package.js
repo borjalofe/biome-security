@@ -48,6 +48,7 @@ const samples = {
   noInsecureCookieFlags: 'res.cookie("sid", v, { httpOnly: false });\n',
   noTimingUnsafeCompare: "if (token === expected) reject();\n",
   noInvisibleCharacters: "const ad\u200cmin = 1;\n",
+  noHardcodedIp: 'const host = "https://10.0.0.5/x";\n',
 };
 
 // `undefined` means pass; a string is the failure detail.
@@ -142,6 +143,7 @@ const infoRules = new Set([
   "noInsecureUrlLiteral",
   "noWeakRandomInSecurityContext",
   "noTimingUnsafeCompare",
+  "noHardcodedIp",
 ]);
 
 async function loadChecks(installedDir, missingDir) {

@@ -71,6 +71,9 @@
       },
       {
         "noInvisibleCharacters": "./rules/no-invisible-characters.grit"
+      },
+      {
+        "noHardcodedIp": "./rules/no-hardcoded-ip.grit"
       }
     ],
     "presets": {
@@ -97,7 +100,8 @@
         "noWeakRandomInSecurityContext",
         "noInsecureCookieFlags",
         "noTimingUnsafeCompare",
-        "noInvisibleCharacters"
+        "noInvisibleCharacters",
+        "noHardcodedIp"
       ]
     }
   }
