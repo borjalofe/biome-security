@@ -91,7 +91,15 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-The job runs the suite, refuses a tag that disagrees with `package.json`, and publishes with `--provenance`, which is where the attestation on the registry page comes from. It authenticates with the `NPM_TOKEN` repository secret, an npm automation token with publish rights on this package. When that secret is missing the job stops before `npm publish`, rather than midway through it with a 401.
+The job runs on Node 24, whose npm is 11.5.1 or later, runs the suite, refuses a tag that disagrees with `package.json`, and publishes with `npm publish --access public`. It authenticates through npm trusted publishing: the `id-token: write` permission lets npm exchange a GitHub Actions OIDC token for a short-lived publish token, so the repository stores no npm credential. The provenance attestation on the registry page is generated on the same path.
+
+An existing tag can also be published from `main` with the workflow's dispatch input:
+
+```sh
+gh workflow run Publish --ref main -f tag=v1.2.0
+```
+
+The trusted publisher is configured on npmjs.com under package `biome-security`, Settings, Trusted publishing: GitHub Actions, organization or user `borjalofe`, repository `biome-security`, workflow filename `publish.yml`, with the direct `npm publish` action allowed.
 
 ## License
 
