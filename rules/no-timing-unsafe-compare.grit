@@ -1,0 +1,31 @@
+// noTimingUnsafeCompare: an equality check whose operand name reads like a secret.
+//
+// `===`, `!==`, `==` and `!=` stop at the first differing byte, so the time a check takes leaks how
+// many leading bytes matched. `crypto.timingSafeEqual` is the primitive that does not. Biome 2.6.10
+// has no rule that looks at comparison operands by name.
+//
+// The rule is a name-based heuristic and ships as `info`, so it informs and never blocks a build:
+// engines do not guarantee a timing signal either way, and the human decides whether to act.
+//
+// Every decision below, and every silence that is a single-line shape, is pinned by a fixture line.
+//
+// - One branch matches `JsBinaryExpression` by a full-match regex on the node's whole source text,
+//   anchored on both ends: an unanchored pattern compiles and silently matches nothing. The regex
+//   admits one comparison operator with sides that hold no `=`, `!`, `<`, `>`, `&`, `|`, `?` or `:`,
+//   so a chained or nested comparison never contributes two diagnostics on one line. The secret name
+//   may sit on either side, and the match ignores case so `receivedSignature` reads as `signature`.
+// - The name is a substring test on the node text, not an identifier lookup: `tokens` matches,
+//   `session.hash` matches, and so does a string literal whose content spells the word. A literal
+//   holding `=` on either side stays silent because the side class excludes `=`.
+// - `<`, `>`, `<=`, `>=` are outside the scope, and a call such as `crypto.timingSafeEqual(a, b)` is
+//   not a comparison node at all.
+//
+// The main gap: a comparison whose operands carry no secret-looking name is invisible, which is
+// every comparison in code that names the secret `a` or `value`. The docs page names it.
+engine biome(1.0)
+language js
+
+JsBinaryExpression() as $cmp where {
+  $cmp <: r"(?is)^(?:[^=!<>&|?:]*(?:token|hash|mac|hmac|signature|secret|password)[^=!<>&|?:]*\s*(?:===|!==|==|!=)\s*[^=!<>&|?:]*|[^=!<>&|?:]*\s*(?:===|!==|==|!=)\s*[^=!<>&|?:]*(?:token|hash|mac|hmac|signature|secret|password)[^=!<>&|?:]*)$",
+  register_diagnostic(span=$cmp, message="An equality check stops at the first differing byte, so its running time leaks how much of a secret matched. Compare equal-length buffers with crypto.timingSafeEqual.", severity="info")
+}
