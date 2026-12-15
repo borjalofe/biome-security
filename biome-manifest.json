@@ -59,6 +59,9 @@
       },
       {
         "noInsecureUrlLiteral": "./rules/no-insecure-url-literal.grit"
+      },
+      {
+        "noWeakRandomInSecurityContext": "./rules/no-weak-random-in-security-context.grit"
       }
     ],
     "presets": {
@@ -81,7 +84,8 @@
         "noDynamicRegexp",
         "noNonLiteralFsPath",
         "noHtmlMethodCall",
-        "noInsecureUrlLiteral"
+        "noInsecureUrlLiteral",
+        "noWeakRandomInSecurityContext"
       ]
     }
   }
