@@ -37,11 +37,10 @@ The loopback exception is an enumerated host list, not a lookahead: GritQL's reg
 
 ## What it does not catch
 
-Each silence a fixture can pin has a line in the safe or boundary fixture, so a change in the rule shows up as a failing assert rather than a stale sentence. The rest are named because no fixture can express them.
+Each silence a fixture can pin has a line in the safe, boundary or claims fixture, so a change in the rule shows up as a failing assert rather than a stale sentence. The rest are named because no fixture can express them.
 
 - A URL assembled from a base and a path, or read from configuration. The rule reads literal text only.
-- A template literal, even without a substitution: `JsStringLiteralExpression` does not cover it, pinned in the safe fixture.
-- The other loopback shapes, pinned in the boundary fixture as the exception's cost.
+- A template literal, even without a substitution: `JsStringLiteralExpression` does not cover it. The safe fixture pins the form with a substitution and the claims fixture the one without.
 - Other schemes such as `ws://`, pinned in the safe fixture, and `file://` or `gopher://`.
 - A URL written without a scheme, such as `//api.example.com/v1` or `api.example.com`.
 - A string in another file or a value from a wrapper. GritQL has no dataflow.
@@ -49,6 +48,11 @@ Each silence a fixture can pin has a line in the safe or boundary fixture, so a 
 - A bare string statement at the top of a file, `"http://api.example.com/v1";`: Biome parses it as a
   directive, not as a `JsStringLiteralExpression`, so it stays silent. Assign it or pass it to a call
   and it reports.
+
+The loopback exception is not a silence, so it is not a bullet here: `127.0.0.2`, `0.0.0.0`,
+`LOCALHOST` in capitals and `localhost.evil.com` all report. The boundary fixture pins the first two
+and the loopback fixture pins all four next to the six shapes the exception does cover, which is the
+cost of an enumerated host list in place of the lookahead GritQL's regex does not have.
 
 ## How to fix
 
