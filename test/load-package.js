@@ -47,6 +47,7 @@ const samples = {
   noWeakRandomInSecurityContext: "const token = Math.random().toString(36);\n",
   noInsecureCookieFlags: 'res.cookie("sid", v, { httpOnly: false });\n',
   noTimingUnsafeCompare: "if (token === expected) reject();\n",
+  noInvisibleCharacters: "const ad\u200cmin = 1;\n",
 };
 
 // `undefined` means pass; a string is the failure detail.

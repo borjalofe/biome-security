@@ -68,6 +68,9 @@
       },
       {
         "noTimingUnsafeCompare": "./rules/no-timing-unsafe-compare.grit"
+      },
+      {
+        "noInvisibleCharacters": "./rules/no-invisible-characters.grit"
       }
     ],
     "presets": {
@@ -93,7 +96,8 @@
         "noInsecureUrlLiteral",
         "noWeakRandomInSecurityContext",
         "noInsecureCookieFlags",
-        "noTimingUnsafeCompare"
+        "noTimingUnsafeCompare",
+        "noInvisibleCharacters"
       ]
     }
   }
