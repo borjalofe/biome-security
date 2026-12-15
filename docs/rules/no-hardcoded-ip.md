@@ -28,7 +28,7 @@ The loopback exception covers the whole `127.0.0.0/8` range, not only `127.0.0.1
 - An address embedded in prose, such as `"see http://10.0.0.5"`, because the pattern must match the whole literal.
 - A hostname that merely starts with an address, such as `"https://10.0.0.5.example.com/x"`, because a label must follow the fourth octet directly.
 
-The boundary fixture (`fixtures/no-hardcoded-ip.boundary.js`) pins every one of those cases, and the safe fixture (`fixtures/no-hardcoded-ip.safe.js`) pins loopback, a hostname, the IPv6 loopback, a bare address, another scheme and an address inside prose.
+The boundary fixture (`fixtures/no-hardcoded-ip.boundary.js`) pins every one of those cases, and the safe fixture (`fixtures/no-hardcoded-ip.safe.js`) pins loopback, a hostname, the IPv6 loopback, a bare address, another scheme and an address inside prose. The extras fixture (`fixtures/no-hardcoded-ip.extras.js`) pins the octet maxima and the top of the loopback range, an uppercase loopback scheme, an octet above 255, an IPv6 literal and an address assembled at runtime, and the TypeScript fixture (`fixtures/no-hardcoded-ip.typescript.ts`) pins that a typed string literal is the same node.
 
 ## How to fix
 
