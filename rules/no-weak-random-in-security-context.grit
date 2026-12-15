@@ -1,0 +1,37 @@
+// noWeakRandomInSecurityContext: Math.random() feeding a target a security context names.
+//
+// Math.random() is predictable: it is a xorshift over a seed the caller can recover, so a token, a
+// salt or a session identifier built from it is guessable. GritQL on Biome 2.6.10 has no dataflow,
+// so the rule cannot follow the value; it connects the two halves of the shape instead: a target
+// whose name carries one of the security words, and a Math.random() call on the other side.
+//
+// The target position is a node type, not a search. A declaration (`token = ...`), an assignment
+// (`user.resetToken = ...`, including the compound forms), an object member (`sessionId: ...`) and
+// a class property (`id = ...`) each have their own node, so a name that only appears inside an
+// expression, such as `token.push(Math.random())` or a returned value, stays silent. `JsVariableDeclarator`
+// also covers the TypeScript form, where a type annotation sits between the name and the `=`.
+//
+// Every regex is a full match on the whole node text, anchored on both ends: an unanchored pattern
+// compiles and silently matches nothing. The word list is matched as a case-insensitive substring of
+// the name, which is the documented cost of a name heuristic: `userId`, `valid` and `keyboard` report
+// too. That is why the rule ships as `info`.
+language js
+
+or {
+  JsVariableDeclarator() as $node where {
+    $node <: r"(?si)^[\w$]*(?:token|secret|password|salt|nonce|csrf|session|key|id)[\w$]*\s*(?::[^=;]*)?=\s*.*Math\s*\.\s*random\s*\(\s*\).*$",
+    register_diagnostic(span=$node, message="Math.random() is predictable, so a value a security context named with token, secret, password, salt, nonce, csrf, session, key or id is guessable. Use crypto.randomUUID() or crypto.randomBytes, and keep Math.random() for animation, jitter and sampling.", severity="info")
+  },
+  JsAssignmentExpression() as $node where {
+    $node <: r"(?si)^.*[\w$]*(?:token|secret|password|salt|nonce|csrf|session|key|id)[\w$]*\s*(?:[+\-*/]|&&|\|\||\?\?)?=\s*.*Math\s*\.\s*random\s*\(\s*\).*$",
+    register_diagnostic(span=$node, message="Math.random() is predictable, so a value a security context named with token, secret, password, salt, nonce, csrf, session, key or id is guessable. Use crypto.randomUUID() or crypto.randomBytes, and keep Math.random() for animation, jitter and sampling.", severity="info")
+  },
+  JsPropertyObjectMember() as $node where {
+    $node <: r"(?si)^[\w$]*(?:token|secret|password|salt|nonce|csrf|session|key|id)[\w$]*\s*:\s*.*Math\s*\.\s*random\s*\(\s*\).*$",
+    register_diagnostic(span=$node, message="Math.random() is predictable, so a value a security context named with token, secret, password, salt, nonce, csrf, session, key or id is guessable. Use crypto.randomUUID() or crypto.randomBytes, and keep Math.random() for animation, jitter and sampling.", severity="info")
+  },
+  JsPropertyClassMember() as $node where {
+    $node <: r"(?si)^[\w$]*(?:token|secret|password|salt|nonce|csrf|session|key|id)[\w$]*\s*(?::[^=;]*)?=\s*.*Math\s*\.\s*random\s*\(\s*\).*$",
+    register_diagnostic(span=$node, message="Math.random() is predictable, so a value a security context named with token, secret, password, salt, nonce, csrf, session, key or id is guessable. Use crypto.randomUUID() or crypto.randomBytes, and keep Math.random() for animation, jitter and sampling.", severity="info")
+  }
+}
