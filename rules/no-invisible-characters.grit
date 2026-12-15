@@ -1,0 +1,46 @@
+// noInvisibleCharacters: zero-width and bidirectional control characters in identifiers and
+// module specifiers.
+//
+// A reviewer reads one thing and the runtime does another (trojan source): U+202A to U+202E
+// reorder how text looks without changing what it is, and the zero-width characters hide the
+// real spelling of an identifier or a path. Biome 2.6.10 has no rule for them.
+//
+// Scope measured before the fixtures (spec S13): Biome has no comment node, so `JsComment()`
+// fails to compile and comments are out of reach for a GritQL plugin. The rule covers
+// identifiers, both the binding and the reference, and module specifiers: `JsModuleSource` for a
+// static `import` or `export ... from`, plus the two call shapes `import("...")` and
+// `require("...")`, matched by a full-match regex on the call text so that an ordinary call with a
+// string argument stays silent. A plain string literal, a template literal and an object key are
+// not module specifiers and stay silent either way.
+//
+// The character set is U+200B, U+200C, U+200D, U+2060, U+202A to U+202E and U+FEFF. Only the two
+// joiners U+200C and U+200D parse inside an identifier in Biome 2.6.10; the other characters in
+// that position are a parse error, which Biome reports itself, so an identifier fixture can pin
+// only the joiners while module specifiers pin the whole set.
+//
+// Severity `warn` throughout, which is the default for every rule in this package.
+engine biome(1.0)
+language js
+
+or {
+  JsIdentifierBinding() as $binding where {
+    $binding <: r"(?s).*[\x{200b}\x{200c}\x{200d}\x{2060}\x{feff}\x{202a}-\x{202e}].*",
+    register_diagnostic(span=$binding, message="An invisible character in an identifier: the name a reader sees is not the name that runs. Delete the character.", severity="warn")
+  },
+  JsIdentifierExpression() as $ref where {
+    $ref <: r"(?s).*[\x{200b}\x{200c}\x{200d}\x{2060}\x{feff}\x{202a}-\x{202e}].*",
+    register_diagnostic(span=$ref, message="An invisible character in an identifier: the name a reader sees is not the name that runs. Delete the character.", severity="warn")
+  },
+  JsModuleSource() as $source where {
+    $source <: r"(?s).*[\x{200b}\x{200c}\x{200d}\x{2060}\x{feff}\x{202a}-\x{202e}].*",
+    register_diagnostic(span=$source, message="An invisible character in a module specifier: the path a reader sees is not the path that loads. Delete the character, or write it as an explicit escape with a comment saying why.", severity="warn")
+  },
+  JsImportCallExpression() as $import where {
+    $import <: r"(?s)^import\s*\(\s*[\x22\x27][^\x22\x27]*[\x{200b}\x{200c}\x{200d}\x{2060}\x{feff}\x{202a}-\x{202e}][^\x22\x27]*[\x22\x27]\s*\)$",
+    register_diagnostic(span=$import, message="An invisible character in a module specifier: the path a reader sees is not the path that loads. Delete the character, or write it as an explicit escape with a comment saying why.", severity="warn")
+  },
+  JsCallExpression() as $call where {
+    $call <: r"(?s)^require\s*\(\s*[\x22\x27][^\x22\x27]*[\x{200b}\x{200c}\x{200d}\x{2060}\x{feff}\x{202a}-\x{202e}][^\x22\x27]*[\x22\x27]\s*\)$",
+    register_diagnostic(span=$call, message="An invisible character in a module specifier: the path a reader sees is not the path that loads. Delete the character, or write it as an explicit escape with a comment saying why.", severity="warn")
+  }
+}
