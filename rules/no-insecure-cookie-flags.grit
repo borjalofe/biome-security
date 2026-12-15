@@ -1,0 +1,38 @@
+// noInsecureCookieFlags: a cookie whose flags leave it readable from script or in the clear.
+//
+// `httpOnly: false` hands the cookie to any script on the page, `secure: false` sends it over plain
+// HTTP, and `SameSite=None` sends it on cross-site requests. Biome 2.6.10 has no rule for the
+// server-side options: `suspicious/noDocumentCookie` reads `document.cookie` on the client and never
+// looks at a header or at a `res.cookie` call.
+//
+// Every decision below, and every silence that is a single-line shape, is pinned by a fixture line.
+//
+// - Both branches match the call by a full-match regex on its whole source text, anchored on both
+//   ends: an unanchored pattern compiles and silently matches nothing. The cookie branch accepts a
+//   bare `cookie(...)` callee or one identifier receiver (`res.cookie`), so `setCookie(...)` and a
+//   chain such as `app.route("/x").cookie(...)` stay silent. The flag names are matched in their
+//   exact spelling because object keys are case-sensitive, so `SameSite: "none"` is not the option;
+//   the string value is matched in any letter case.
+// - The header branch needs a `Set-Cookie` literal and a `SameSite=None` spelling inside the same
+//   call, in any letter case and any order, so a bare `"SameSite=None"` string in another role stays
+//   silent. A `Set-Cookie` header written as an object member (`{"Set-Cookie": ...}`) is outside a
+//   call and is not reached.
+// - Only an inline literal is visible. Options passed by variable, a boolean held in a variable, and
+//   a flag whose value is an expression (`httpOnly: !isProd`) never reach the regex, and GritQL has no
+//   dataflow to follow them.
+//
+// An omitted flag is not a pattern: `res.cookie("theme", v)` passes, which is the main gap this rule
+// leaves and is named on the docs page.
+engine biome(1.0)
+language js
+
+or {
+  JsCallExpression() as $call where {
+    $call <: r"(?s)^(?:[A-Za-z_$][\w$]*\.)?cookie\s*\([\s\S]*(?:\b(?:httpOnly|secure)\s*:\s*false\b|\bsameSite\s*:\s*[\"'][nN][oO][nN][eE][\"'])[\s\S]*\)$",
+    register_diagnostic(span=$call, message="An insecure cookie flag lets script read this cookie or lets it travel in the clear. Set httpOnly: true, secure: true and an explicit sameSite, and spell SameSite=None only for a cookie meant for a cross-site context.", severity="warn")
+  },
+  JsCallExpression() as $header where {
+    $header <: r"(?is)^(?:[A-Za-z_$][\w$]*\.)?[\w$]+\s*\([\s\S]*[\"'][^\"']*set-cookie[^\"']*[\"'][\s\S]*samesite\s*=\s*none[\s\S]*\)$",
+    register_diagnostic(span=$header, message="SameSite=None sends the cookie on cross-site requests, so pair it with secure: true and a narrow Path, or use SameSite=Lax or Strict.", severity="warn")
+  }
+}

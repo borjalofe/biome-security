@@ -45,6 +45,7 @@ const samples = {
   noHtmlMethodCall: "$(el).html(payload);\n",
   noInsecureUrlLiteral: 'const url = "http://api.example.com/v1";\n',
   noWeakRandomInSecurityContext: "const token = Math.random().toString(36);\n",
+  noInsecureCookieFlags: 'res.cookie("sid", v, { httpOnly: false });\n',
 };
 
 // `undefined` means pass; a string is the failure detail.
