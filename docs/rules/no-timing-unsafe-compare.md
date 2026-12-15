@@ -31,7 +31,7 @@ The rest of the positive fixture pins the four operators and both operand positi
 | positive | `if (expected !== hmac)`           | reported: `hmac`, right side                |
 | positive | `const ok = password === expected` | reported: outside an `if`                   |
 
-The boundary fixture (`fixtures/no-timing-unsafe-compare.boundary.js`) and the safe fixture (`fixtures/no-timing-unsafe-compare.safe.js`) pin every navigation below:
+The boundary fixture (`fixtures/no-timing-unsafe-compare.boundary.js`), the chained fixture (`fixtures/no-timing-unsafe-compare.chain.js`) and the safe fixture (`fixtures/no-timing-unsafe-compare.safe.js`) pin every navigation below:
 
 | Case     | Code                                          | Result                                                                                                         |
 | -------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -50,17 +50,17 @@ The boundary fixture (`fixtures/no-timing-unsafe-compare.boundary.js`) and the s
 | negative | `const macAddress = value`                    | not reported: no comparison on the line, whatever the name                                                     |
 | negative | `return compare(a, b)`                        | not reported: a call, not a comparison                                                                         |
 
-The chained fixture (`fixtures/no-timing-unsafe-compare.chain.js`) pins both halves of a chained comparison, and the TypeScript fixture (`fixtures/no-timing-unsafe-compare.ts`) covers the typed form: `return token === expected;` reports on line 2.
+The TypeScript fixture (`fixtures/no-timing-unsafe-compare.ts`) covers the typed form: `return token === expected;` reports on line 2.
 
 ## What it does not catch
 
-Every silence below has a line in the safe or boundary fixture, so a change in the rule shows up as a failing assert rather than a stale sentence.
+Every silence below that one line can express has a line in the safe or boundary fixture, so a change in the rule shows up as a failing assert rather than a stale sentence.
 
 - A comparison whose operands carry no secret-looking name. This name-based heuristic is the main gap: code that names the secret `a`, `value` or `expected` alone is invisible, and no amount of pattern work over names closes it. This is why the rule ships as `info`.
 - `crypto.timingSafeEqual(a, b)` is a call, so it is never reported. Neither is any other helper, including a wrapper that a codebase already has.
-- `<`, `>`, `<=` and `>=`, which are outside the scope of the issue, and a comparison whose side carries `=` in a literal, as in `token === "x=1"`.
+- `<`, `>`, `<=` and `>=`, which are outside the scope of the issue, and a comparison whose side carries `=` in a literal, as in `token === "x=1"`. All four comparisons have a line in the safe fixture.
 - The name is a substring test on the whole node text. `tokens` and `macAddress` match, `session.hash` matches, a member like `token.length` matches, and a string literal whose content spells the word matches too. It is a hint, not an identifier lookup: read each report before acting on it.
-- Anything that moves the comparison into another file or behind a helper function. There is no cross-file resolution and no dataflow.
+- Anything that moves the comparison behind a helper function or into another file: the safe fixture calls a helper, and a comparison in another file has no single line to pin. There is no cross-file resolution and no dataflow.
 
 ## How to fix
 
