@@ -1,5 +1,5 @@
 // Shapes that stay silent, and the bypasses named in docs/rules/no-insecure-cookie-flags.md.
-export function handler(res, v, options) {
+export function handler(res, v, options, headers) {
   res.cookie("sid", v, { httpOnly: true, secure: true, sameSite: "strict" });
   res.cookie("theme", v);
   res.cookie("sid", v, options);
@@ -17,4 +17,5 @@ export function handler(res, v, options) {
   const header = "SameSite=None";
   const cookieOptions = { httpOnly: false };
   res.cookie("sid", v, cookieOptions);
+  headers["Set-Cookie"] = `sid=${v}; SameSite=None`;
 }
