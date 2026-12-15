@@ -62,6 +62,9 @@
       },
       {
         "noWeakRandomInSecurityContext": "./rules/no-weak-random-in-security-context.grit"
+      },
+      {
+        "noInsecureCookieFlags": "./rules/no-insecure-cookie-flags.grit"
       }
     ],
     "presets": {
@@ -85,7 +88,8 @@
         "noNonLiteralFsPath",
         "noHtmlMethodCall",
         "noInsecureUrlLiteral",
-        "noWeakRandomInSecurityContext"
+        "noWeakRandomInSecurityContext",
+        "noInsecureCookieFlags"
       ]
     }
   }
