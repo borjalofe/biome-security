@@ -4,7 +4,7 @@ Security lint rules for [Biome](https://biomejs.dev), packaged as a plugin and w
 
 ## Status
 
-1.1.0 published. Twenty-four rules: the six of 1.0.0, plus `noPostmessageWildcard`, `noUnsafeTlsOption`, `noWeakCrypto`, `noPermissiveCors`, `noOpenRedirect`, `noBufferAllocUnsafe`, `noVmRunInThisContext`, `noDynamicScriptTag`, `noDocumentDomain`, `noDynamicRegexp`, `noNonLiteralFsPath`, `noHtmlMethodCall`, `noInsecureUrlLiteral`, `noWeakRandomInSecurityContext`, `noInsecureCookieFlags`, `noTimingUnsafeCompare`, `noInvisibleCharacters` and `noHardcodedIp`. One pull request per rule, with the fixtures and docs that pin where each rule fires and where it stays silent. The remaining milestones are tracked in the repository milestones.
+1.2.0 published. Twenty-four rules: the six of 1.0.0, plus `noPostmessageWildcard`, `noUnsafeTlsOption`, `noWeakCrypto`, `noPermissiveCors`, `noOpenRedirect`, `noBufferAllocUnsafe`, `noVmRunInThisContext`, `noDynamicScriptTag`, `noDocumentDomain`, `noDynamicRegexp`, `noNonLiteralFsPath`, `noHtmlMethodCall`, `noInsecureUrlLiteral`, `noWeakRandomInSecurityContext`, `noInsecureCookieFlags`, `noTimingUnsafeCompare`, `noInvisibleCharacters` and `noHardcodedIp`. One pull request per rule, with the fixtures and docs that pin where each rule fires and where it stays silent. The remaining milestones are tracked in the repository milestones.
 
 ## Requirements
 
@@ -87,8 +87,8 @@ The harness lints each fixture, compares the reported lines and their diagnostic
 `.github/workflows/publish.yml` publishes on a `v*` tag, so a release is a tag that matches the `version` in `package.json`:
 
 ```sh
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 The job runs the suite, refuses a tag that disagrees with `package.json`, and publishes with `--provenance`, which is where the attestation on the registry page comes from. It authenticates with the `NPM_TOKEN` repository secret, an npm automation token with publish rights on this package. When that secret is missing the job stops before `npm publish`, rather than midway through it with a 401.
