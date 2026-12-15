@@ -46,6 +46,7 @@ const samples = {
   noInsecureUrlLiteral: 'const url = "http://api.example.com/v1";\n',
   noWeakRandomInSecurityContext: "const token = Math.random().toString(36);\n",
   noInsecureCookieFlags: 'res.cookie("sid", v, { httpOnly: false });\n',
+  noTimingUnsafeCompare: "if (token === expected) reject();\n",
 };
 
 // `undefined` means pass; a string is the failure detail.
@@ -136,7 +137,11 @@ function reportedLines(stdout) {
 
 // Severity `info` never changes the exit code, not even under --error-on-warnings, so a rule that
 // ships as info expects a zero exit while still reporting one diagnostic on line 1.
-const infoRules = new Set(["noInsecureUrlLiteral", "noWeakRandomInSecurityContext"]);
+const infoRules = new Set([
+  "noInsecureUrlLiteral",
+  "noWeakRandomInSecurityContext",
+  "noTimingUnsafeCompare",
+]);
 
 async function loadChecks(installedDir, missingDir) {
   for (const [rule, sample] of Object.entries(samples)) {

@@ -65,6 +65,9 @@
       },
       {
         "noInsecureCookieFlags": "./rules/no-insecure-cookie-flags.grit"
+      },
+      {
+        "noTimingUnsafeCompare": "./rules/no-timing-unsafe-compare.grit"
       }
     ],
     "presets": {
@@ -89,7 +92,8 @@
         "noHtmlMethodCall",
         "noInsecureUrlLiteral",
         "noWeakRandomInSecurityContext",
-        "noInsecureCookieFlags"
+        "noInsecureCookieFlags",
+        "noTimingUnsafeCompare"
       ]
     }
   }
