@@ -289,7 +289,7 @@ Found 1 info.
 ## `noInvisibleCharacters`
 
 ```sh
-printf 'ad\u200Cmin(1);\n' > invisible-chars.js
+printf 'ad\342\200\214min(1);\n' > invisible-chars.js
 npx biome lint invisible-chars.js
 ```
 
