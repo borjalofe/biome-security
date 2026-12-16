@@ -1,6 +1,6 @@
 # Quickstart
 
-One runnable example per rule, measured against the `biome-security` 1.2.0 package. Each section
+One runnable example per rule, measured against the `biome-security` 1.2.1 package. Each section
 creates a file, lints it, and shows the exact diagnostic the reporter prints.
 
 ## Setup

@@ -4,7 +4,7 @@ Security lint rules for [Biome](https://biomejs.dev), packaged as a plugin and w
 
 ## Status
 
-1.2.0 published. Twenty-four rules: the six of 1.0.0, plus `noPostmessageWildcard`, `noUnsafeTlsOption`, `noWeakCrypto`, `noPermissiveCors`, `noOpenRedirect`, `noBufferAllocUnsafe`, `noVmRunInThisContext`, `noDynamicScriptTag`, `noDocumentDomain`, `noDynamicRegexp`, `noNonLiteralFsPath`, `noHtmlMethodCall`, `noInsecureUrlLiteral`, `noWeakRandomInSecurityContext`, `noInsecureCookieFlags`, `noTimingUnsafeCompare`, `noInvisibleCharacters` and `noHardcodedIp`. One pull request per rule, with the fixtures and docs that pin where each rule fires and where it stays silent. The remaining milestones are tracked in the repository milestones.
+1.2.1 published. Twenty-four rules: the six of 1.0.0, plus `noPostmessageWildcard`, `noUnsafeTlsOption`, `noWeakCrypto`, `noPermissiveCors`, `noOpenRedirect`, `noBufferAllocUnsafe`, `noVmRunInThisContext`, `noDynamicScriptTag`, `noDocumentDomain`, `noDynamicRegexp`, `noNonLiteralFsPath`, `noHtmlMethodCall`, `noInsecureUrlLiteral`, `noWeakRandomInSecurityContext`, `noInsecureCookieFlags`, `noTimingUnsafeCompare`, `noInvisibleCharacters` and `noHardcodedIp`. One pull request per rule, with the fixtures and docs that pin where each rule fires and where it stays silent. The remaining milestones are tracked in the repository milestones.
 
 ## Requirements
 
@@ -87,8 +87,8 @@ The harness lints each fixture, compares the reported lines and their diagnostic
 `.github/workflows/publish.yml` publishes on a `v*` tag, so a release is a tag that matches the `version` in `package.json`:
 
 ```sh
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.2.1
+git push origin v1.2.1
 ```
 
 The job runs on Node 24, whose npm is 11.5.1 or later, runs the suite, refuses a tag that disagrees with `package.json`, and publishes with `npm publish --access public`. It authenticates through npm trusted publishing: the `id-token: write` permission lets npm exchange a GitHub Actions OIDC token for a short-lived publish token, so the repository stores no npm credential. The provenance attestation on the registry page is generated on the same path.
@@ -96,7 +96,7 @@ The job runs on Node 24, whose npm is 11.5.1 or later, runs the suite, refuses a
 An existing tag can also be published from `main` with the workflow's dispatch input:
 
 ```sh
-gh workflow run Publish --ref main -f tag=v1.2.0
+gh workflow run Publish --ref main -f tag=v1.2.1
 ```
 
 The trusted publisher is configured on npmjs.com under package `biome-security`, Settings, Trusted publishing: GitHub Actions, organization or user `borjalofe`, repository `biome-security`, workflow filename `publish.yml`, with the direct `npm publish` action allowed.
